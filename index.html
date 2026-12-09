@@ -1299,24 +1299,41 @@
       return Boolean(state.gasUrl && state.gasUrl.startsWith('https://'));
     }
 
-    async function callGas(params = {}) {
+    async function callGasGet(params = {}) {
       if (!isLiveMode()) return null;
       try {
         const url = new URL(state.gasUrl);
         Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, String(v)));
-        const res = await fetch(url.toString());
+        const res = await fetch(url.toString(), { redirect: 'follow' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return await res.json();
       } catch (err) {
-        showToast('GAS通信エラー');
+        showToast('GAS取得エラー');
+        return null;
+      }
+    }
+
+    async function callGasPost(payload = {}) {
+      if (!isLiveMode()) return null;
+      try {
+        const res = await fetch(state.gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+          redirect: 'follow'
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } catch (err) {
+        showToast('GAS送信エラー');
         return null;
       }
     }
 
     async function sendSpotifyCmd(cmd) {
       if (isLiveMode()) {
-        await callGas({ action: 'spotifyControl', cmd });
-        setTimeout(syncDashboard, 600);
+        await callGasPost({ action: 'sendMusicCmd', cmd });
+        setTimeout(() => syncDashboard(true), 700);
       }
     }
 
@@ -1325,10 +1342,11 @@
         showToast('GAS未設定です（Remote右上の⚙から設定）');
         return;
       }
+      const nextPlaying = !state.musicPlaying;
       if (state.musicIdle) state.musicIdle = false;
-      state.musicPlaying = !state.musicPlaying;
+      state.musicPlaying = nextPlaying;
       renderMusic();
-      sendSpotifyCmd('playpause');
+      sendSpotifyCmd(nextPlaying ? 'play' : 'pause');
     });
     document.getElementById('prev-track-btn').addEventListener('click', () => {
       if (!isLiveMode()) {
@@ -1390,35 +1408,43 @@
     }
     renderRemote();
 
-    function sendAcCommand() {
-      if (isLiveMode()) {
-        callGas({
-          action: 'ac',
-          power: state.acOn ? 'on' : 'off',
-          mode: state.acMode,
-          temp: state.acTemp,
-          fan: state.acFanSpeed
-        });
-      }
+    const AC_MODE_MAP = { Heating: 5, Cooling: 2, Dry: 3 };
+    const AC_MODE_REV = { 5: 'Heating', 2: 'Cooling', 3: 'Dry' };
+    const AC_FAN_MAP = { '自動': 1, '弱': 2, '中': 3, '強': 4 };
+    const AC_FAN_REV = { 1: '自動', 2: '弱', 3: '中', 4: '強' };
+
+    async function sendAcPost(extra) {
+      if (!isLiveMode()) return;
+      const res = await callGasPost(Object.assign({ action: 'controlSwitchBot', target: 'ac' }, extra));
+      if (res && res.acState) applyAcState(res.acState);
+    }
+
+    function applyAcState(ac) {
+      if (!ac) return;
+      state.acOn = ac.power !== 'off';
+      if (AC_MODE_REV[ac.mode]) state.acMode = AC_MODE_REV[ac.mode];
+      if (typeof ac.temp === 'number') state.acTemp = ac.temp;
+      if (AC_FAN_REV[ac.fan]) state.acFanSpeed = AC_FAN_REV[ac.fan];
+      renderRemote();
     }
 
     document.getElementById('light-on-btn').addEventListener('click', () => {
       state.lightOn = true;
       renderRemote();
       showToast('シーリングライト: ON');
-      if (isLiveMode()) callGas({ action: 'light', power: 'on' });
+      if (isLiveMode()) callGasPost({ action: 'controlSwitchBot', target: 'light', cmd: 'on' });
     });
     document.getElementById('light-off-btn').addEventListener('click', () => {
       state.lightOn = false;
       renderRemote();
       showToast('シーリングライト: OFF');
-      if (isLiveMode()) callGas({ action: 'light', power: 'off' });
+      if (isLiveMode()) callGasPost({ action: 'controlSwitchBot', target: 'light', cmd: 'off' });
     });
     document.getElementById('ac-off-btn').addEventListener('click', () => {
       state.acOn = false;
       renderRemote();
       showToast('エアコン: OFF');
-      sendAcCommand();
+      sendAcPost({ cmd: 'off' });
     });
 
     document.querySelectorAll('.mode-btn:not(#ac-fan-btn)').forEach(btn => {
@@ -1427,7 +1453,7 @@
         state.acOn = true;
         renderRemote();
         showToast(`運転モード: ${btn.textContent}`);
-        sendAcCommand();
+        sendAcPost({ mode: AC_MODE_MAP[state.acMode] || 5 });
       });
     });
 
@@ -1435,13 +1461,13 @@
       if (state.acTemp < 30) state.acTemp += 1;
       state.acOn = true;
       renderRemote();
-      sendAcCommand();
+      sendAcPost({ tempDelta: 1 });
     });
     document.getElementById('ac-temp-down').addEventListener('click', () => {
       if (state.acTemp > 16) state.acTemp -= 1;
       state.acOn = true;
       renderRemote();
-      sendAcCommand();
+      sendAcPost({ tempDelta: -1 });
     });
 
     document.getElementById('ac-fan-btn').addEventListener('click', () => {
@@ -1450,7 +1476,7 @@
       state.acOn = true;
       renderRemote();
       showToast(`風量: ${state.acFanSpeed}`);
-      sendAcCommand();
+      sendAcPost({ fan: AC_FAN_MAP[state.acFanSpeed] || 1 });
     });
 
 
@@ -1501,14 +1527,29 @@
       });
     }
 
-    async function syncDashboard() {
+    async function syncDashboard(forceRefresh = false) {
       if (!isLiveMode()) return;
-      const data = await callGas({ action: 'getDashboard' });
-      if (!data) return;
+      const params = { action: 'getDashboardData' };
+      if (forceRefresh) params.refresh = '1';
+      const data = await callGasGet(params);
+      if (!data || data.error) return;
 
-      const sb = data.switchbot || data.hub;
-      if (sb) {
-        if (typeof sb.temperature === 'number') state.roomTemp = sb.temperature;
+      if (data.weather && typeof data.weather.currentTemp === 'number') {
+        const w = data.weather;
+        const curInfo = mapWmoCode(w.currentCode);
+        const hourlyList = Array.isArray(w.hourly) ? w.hourly.slice(0, 6).map((h, i) => ({
+          label: i === 0 ? 'Now' : h.time,
+          temp: h.temp,
+          type: mapWmoCode(h.code).type
+        })) : [];
+        if (hourlyList.length > 0) {
+          renderWeather(w.currentTemp, curInfo.type, curInfo.label, hourlyList);
+        }
+      }
+
+      if (data.hub2) {
+        const sb = data.hub2;
+        if (typeof sb.temp === 'number') state.roomTemp = sb.temp;
         if (typeof sb.humidity === 'number') state.roomHumidity = sb.humidity;
         if (typeof sb.lightLevel === 'number') {
           state.lightLevel = sb.lightLevel;
@@ -1517,32 +1558,36 @@
         renderRemote();
       }
 
-      const cal = data.calendar || data.events;
-      if (Array.isArray(cal)) {
-        state.events = cal.map((ev, i) => ({
+      if (data.acState) {
+        applyAcState(data.acState);
+      }
+
+      if (Array.isArray(data.events)) {
+        state.events = data.events.map((ev, i) => ({
           id: ev.id || i + 1,
-          time: ev.time || ev.start || '',
-          title: ev.title || ev.summary || '',
-          sub: ev.sub || ev.location || '',
-          color: ev.color || '#4f7cac',
-          done: Boolean(ev.done)
+          time: ev.isAllDay ? '終日' : (ev.start || ''),
+          title: ev.title || '',
+          sub: ev.location || (ev.isAllDay ? '' : `${ev.start || ''} - ${ev.end || ''}`),
+          color: '#4f7cac',
+          done: false
         }));
         renderCalendar();
       }
 
-      const sp = data.spotify || data.music;
-      if (sp) {
-        if (!sp.isPlaying && !sp.title && !sp.track) {
+      if (data.music) {
+        const sp = data.music;
+        const isIdle = (!sp.isPlaying && (!sp.title || sp.title === 'Not Playing' || sp.title === 'Spotify Not Connected'));
+        if (isIdle) {
           state.musicIdle = true;
           state.musicPlaying = false;
           state.liveTrack = null;
         } else {
           state.musicIdle = false;
-          state.musicPlaying = Boolean(sp.isPlaying !== false);
+          state.musicPlaying = Boolean(sp.isPlaying);
           state.liveTrack = {
-            title: sp.title || sp.track || '',
+            title: sp.title || '',
             artist: sp.artist || '',
-            albumArt: sp.albumArt || sp.image || ''
+            albumArt: sp.thumbnail || ''
           };
         }
         renderMusic();
