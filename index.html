@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Smart Home Phone Dashboard (1080×1920)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-top: #dce9f9;
+      --bg-bottom: #f3f7fc;
+      --text-primary: #141821;
+      --text-secondary: #536073;
+      --text-muted: #7b8799;
+      --card-bg: rgba(255, 255, 255, 0.72);
+      --card-border: rgba(255, 255, 255, 0.85);
+      --card-shadow: 0 10px 30px rgba(20, 30, 50, 0.07);
+      --btn-gray: rgba(140, 152, 170, 0.18);
+      --btn-gray-hover: rgba(140, 152, 170, 0.28);
+      --btn-gray-active: rgba(90, 102, 120, 0.28);
+      --btn-border-active: rgba(20, 24, 33, 0.35);
+      --pill-bg: rgba(140, 152, 170, 0.16);
+      --divider: rgba(20, 24, 33, 0.07);
+      --radius-card: 18px;
+      --radius-btn: 14px;
+      --note-icon-bg: rgba(140, 152, 170, 0.26);
+      --note-icon-fill: #ffffff;
+    }
+
+    body.dark {
+      --bg-top: #0f141e;
+      --bg-bottom: #182030;
+      --text-primary: #f1f5f9;
+      --text-secondary: #a8b3c5;
+      --text-muted: #768399;
+      --card-bg: rgba(26, 33, 48, 0.76);
+      --card-border: rgba(255, 255, 255, 0.09);
+      --card-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --btn-gray: rgba(255, 255, 255, 0.11);
+      --btn-gray-hover: rgba(255, 255, 255, 0.18);
+      --btn-gray-active: rgba(255, 255, 255, 0.24);
+      --btn-border-active: rgba(255, 255, 255, 0.45);
+      --pill-bg: rgba(255, 255, 255, 0.10);
+      --divider: rgba(255, 255, 255, 0.08);
+      --note-icon-bg: rgba(255, 255, 255, 0.12);
+      --note-icon-fill: #ffffff;
+    }
+
+    body.weather-clear:not(.dark) {
+      --bg-top: #cfe5ff;
+      --bg-bottom: #eef5ff;
+    }
+    body.weather-cloudy:not(.dark) {
+      --bg-top: #d6dde6;
+      --bg-bottom: #eef1f5;
+    }
+    body.weather-rain:not(.dark) {
+      --bg-top: #c5d3e3;
+      --bg-bottom: #e2e9f2;
+    }
+    body.weather-snow:not(.dark) {
+      --bg-top: #dce6f2;
+      --bg-bottom: #f6f9fc;
+    }
+    body.dark.weather-clear {
+      --bg-top: #0b1224;
+      --bg-bottom: #16223d;
+    }
+    body.dark.weather-cloudy {
+      --bg-top: #141821;
+      --bg-bottom: #212734;
+    }
+    body.dark.weather-rain {
+      --bg-top: #0e1522;
+      --bg-bottom: #1a2538;
+    }
+    body.dark.weather-snow {
+      --bg-top: #121926;
+      --bg-bottom: #1e2a3c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text-primary);
+      background: linear-gradient(175deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      background-attachment: fixed;
+      transition: background 0.5s ease, color 0.35s ease;
+      overflow-x: hidden;
+    }
+
+    /* Atmospheric weather background layer */
+    .weather-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .sun-rays {
+      position: absolute;
+      top: -90px;
+      right: -70px;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 224, 130, 0.72) 0%, rgba(255, 232, 165, 0) 70%);
+      opacity: 0;
+      transition: opacity 0.6s ease;
+      animation: sunPulse 7s ease-in-out infinite;
+    }
+    @keyframes sunPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+    body.weather-clear:not(.dark) .sun-rays {
+      opacity: 1;
+    }
+    body.dark.weather-clear .sun-rays {
+      background: radial-gradient(circle, rgba(175, 205, 255, 0.32) 0%, rgba(175, 205, 255, 0) 70%);
+      opacity: 1;
+    }
+
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.45);
+      border-radius: 999px;
+      filter: blur(18px);
+      opacity: 0;
+      transition: opacity 0.6s ease;
+      animation: drift 26s linear infinite;
+    }
+    body.weather-cloudy .cloud,
+    body.weather-rain .cloud {
+      opacity: 0.75;
+    }
+    body.dark .cloud {
+      background: rgba(155, 175, 205, 0.22);
+    }
+    body.dark.weather-cloudy .cloud,
+    body.dark.weather-rain .cloud {
+      opacity: 0.9;
+    }
+    .cloud-1 { width: 260px; height: 70px; top: 8%; left: -80px; animation-duration: 32s; }
+    .cloud-2 { width: 320px; height: 86px; top: 24%; right: -100px; animation-duration: 38s; animation-direction: reverse; }
+
+    @keyframes drift {
+      0% { transform: translateX(-30px); }
+      50% { transform: translateX(60px); }
+      100% { transform: translateX(-30px); }
+    }
+
+    #weather-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Phone container (9:16 FHD vertical framing on desktop, full width on mobile) */
+    .phone-frame {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 460px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: 16px 16px 18px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 520px) {
+      body {
+        padding: 16px 0;
+      }
+      .phone-frame {
+        min-height: min(800px, calc(100dvh - 32px));
+        border-radius: 0;
+        border: 1px solid var(--card-border);
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.16);
+        background: linear-gradient(175deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+        overflow: hidden;
+      }
+    }
+
+    /* Views & Screen Transition */
+    .view {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .view.hidden {
+      display: none;
+    }
+
+    /* Card base */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--card-shadow);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      padding: 13px 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    /* 1. Clock & Remote Icon Header */
+    .clock-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 8px 4px 4px;
+    }
+
+    .clock-time {
+      font-size: 54px;
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .clock-date {
+      margin-top: 4px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-top: 4px;
+    }
+
+    .icon-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--card-shadow);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+    .icon-btn.remote-trigger {
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .icon-btn-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    /* 2. Hourly Weather Card */
+    .weather-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .weather-current {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .weather-temp-now {
+      font-size: 34px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .weather-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .weather-cond {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .weather-loc {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .weather-hourly {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      overflow-x: auto;
+      padding-top: 2px;
+      scrollbar-width: none;
+    }
+    .weather-hourly::-webkit-scrollbar {
+      display: none;
+    }
+
+    .hour-item {
+      flex: 1;
+      min-width: 52px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 4px;
+      border-radius: 12px;
+    }
+    .hour-item.now {
+      background: var(--pill-bg);
+    }
+    .hour-time {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+    .hour-temp {
+      font-size: 16px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 3. Calendar Card */
+    .calendar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .event-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      background: var(--pill-bg);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .event-row.done {
+      opacity: 0.55;
+    }
+    .event-row.done .event-title {
+      text-decoration: line-through;
+    }
+
+    .event-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .event-time {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      min-width: 52px;
+    }
+
+    .event-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .event-title {
+      font-size: 16px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .event-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .small-pill-btn {
+      border: none;
+      background: var(--btn-gray);
+      color: var(--text-primary);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .small-pill-btn:hover {
+      background: var(--btn-gray-hover);
+    }
+
+    /* 4. Music by Spotify Card */
+    .spotify-credit {
+      text-transform: none;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      color: var(--text-muted);
+      opacity: 0.78;
+    }
+
+    .music-body {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .album-art {
+      width: 86px;
+      height: 86px;
+      border-radius: 16px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: var(--note-icon-bg);
+    }
+
+    .music-right {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .music-info {
+      min-width: 0;
+    }
+
+    .marquee-wrap {
+      width: 100%;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .marquee-text {
+      display: inline-block;
+    }
+
+    .marquee-text.scrolling {
+      animation: marqueeScroll var(--marquee-dur, 7s) ease-in-out infinite alternate;
+    }
+
+    @keyframes marqueeScroll {
+      0%, 15% { transform: translateX(0); }
+      85%, 100% { transform: translateX(calc(-1 * var(--marquee-shift, 0px))); }
+    }
+
+    .music-track {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .music-artist {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .music-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ctrl-btn {
+      flex: 1;
+      height: 40px;
+      border-radius: var(--radius-btn);
+      border: 1px solid transparent;
+      background: var(--btn-gray);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .ctrl-btn:hover {
+      background: var(--btn-gray-hover);
+    }
+    .ctrl-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Remote Screen */
+    .remote-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 14px;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      color: var(--text-primary);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--card-shadow);
+    }
+
+    .remote-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .hub-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 16px;
+    }
+
+    .hub-metric {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      flex: 1;
+    }
+
+    .hub-metric-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .hub-metric-val {
+      font-size: 17px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .device-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .device-btn {
+      height: 54px;
+      border-radius: var(--radius-btn);
+      border: 1px solid transparent;
+      background: var(--btn-gray);
+      color: var(--text-primary);
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+    .device-btn:hover {
+      background: var(--btn-gray-hover);
+    }
+    .device-btn:active {
+      transform: scale(0.98);
+    }
+    .device-btn.active {
+      background: var(--btn-gray-active);
+      border-color: var(--btn-border-active);
+    }
+
+    .ac-layout {
+      display: flex;
+      align-items: stretch;
+      gap: 14px;
+    }
+
+    .ac-left {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ac-modes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .mode-btn {
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: var(--btn-gray);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: var(--btn-gray-active);
+      border-color: var(--btn-border-active);
+      font-weight: 600;
+    }
+
+    /* Signature single vertical pill for AC temperature */
+    .ac-temp-pill {
+      width: 78px;
+      border-radius: 999px;
+      background: var(--btn-gray);
+      border: 1px solid var(--card-border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 6px;
+      flex-shrink: 0;
+    }
+
+    .temp-step-btn {
+      width: 56px;
+      height: 44px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 22px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .temp-step-btn:active {
+      background: var(--btn-gray-hover);
+    }
+
+    .temp-readout {
+      font-size: 20px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Toast & Modal */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(20, 24, 33, 0.88);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 20, 30, 0.45);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 40;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: var(--card-shadow);
+      backdrop-filter: blur(20px);
+    }
+    .modal-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--divider);
+      background: var(--pill-bg);
+      color: var(--text-primary);
+      font-size: 14px;
+      margin: 10px 0 14px;
+      font-family: inherit;
+    }
+  </style>
+</head>
+<body class="weather-clear">
+  <main class="phone-frame">
+    <div class="weather-bg">
+      <div class="sun-rays"></div>
+      <div class="cloud cloud-1"></div>
+      <div class="cloud cloud-2"></div>
+    </div>
+    <canvas id="weather-canvas"></canvas>
+    <!-- VIEW 1: DASHBOARD -->
+    <section id="dashboard-view" class="view">
+      <!-- 1. Clock & Remote Icon -->
+      <header class="clock-header">
+        <div>
+          <div id="clock-time" class="clock-time">20:58</div>
+          <div id="clock-date" class="clock-date">Wed, Dec 9, 2026</div>
+        </div>
+        <div class="header-actions">
+          <button id="theme-toggle-btn" class="icon-btn" title="ライト/ダーク切替" aria-label="ライト/ダーク切替">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </button>
+          <button id="open-remote-btn" class="icon-btn remote-trigger" title="リモコン画面へ" aria-label="リモコン画面へ">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="7" y="2" width="10" height="20" rx="3"/>
+              <circle cx="12" cy="7" r="1.3" fill="currentColor"/>
+              <line x1="10" y1="12" x2="14" y2="12"/>
+              <line x1="12" y1="10" x2="12" y2="14"/>
+              <circle cx="10" cy="17.5" r="0.9" fill="currentColor"/>
+              <circle cx="14" cy="17.5" r="0.9" fill="currentColor"/>
+            </svg>
+            <span class="icon-btn-label">Remote</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 2. Hourly Weather -->
+      <article class="card">
+        <div class="card-header">
+          <span class="card-title">Hourly Weather</span>
+          <button id="weather-cycle-btn" class="small-pill-btn">背景テスト</button>
+        </div>
+        <div class="weather-top">
+          <div class="weather-current">
+            <div id="weather-current-icon"></div>
+            <div id="weather-temp-now" class="weather-temp-now">11°C</div>
+          </div>
+          <div class="weather-meta" style="text-align: right;">
+            <div id="weather-cond" class="weather-cond">Clear</div>
+            <div class="weather-loc">Machida, Tokyo</div>
+          </div>
+        </div>
+        <div id="weather-hourly" class="weather-hourly"></div>
+      </article>
+
+      <!-- 3. Calendar -->
+      <article class="card">
+        <div class="card-header">
+          <span class="card-title">Today's Schedule</span>
+          <button id="add-event-btn" class="small-pill-btn">+ 予定追加</button>
+        </div>
+        <div id="calendar-list" class="calendar-list"></div>
+      </article>
+
+      <!-- 4. Current Music (Spotify) -->
+      <article class="card">
+        <div class="card-header">
+          <span class="card-title spotify-credit">by Spotify</span>
+          <button id="music-idle-toggle" class="small-pill-btn">Idle切替</button>
+        </div>
+        <div class="music-body">
+          <div id="album-art" class="album-art"></div>
+          <div class="music-right">
+            <div class="music-info">
+              <div class="marquee-wrap"><span id="music-track" class="music-track marquee-text">Midnight City Lights (Extended Night Drive Mix)</span></div>
+              <div class="marquee-wrap"><span id="music-artist" class="music-artist marquee-text">Lofi Chill Sessions</span></div>
+            </div>
+            <div class="music-controls">
+              <button id="prev-track-btn" class="ctrl-btn" aria-label="前の曲">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+              </button>
+              <button id="play-pause-btn" class="ctrl-btn" aria-label="再生/一時停止">
+                <span id="play-pause-icon"></span>
+              </button>
+              <button id="next-track-btn" class="ctrl-btn" aria-label="次の曲">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- VIEW 2: REMOTE CONTROL -->
+    <section id="remote-view" class="view hidden">
+      <div class="remote-topbar">
+        <button id="back-dashboard-btn" class="back-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+          Dashboard
+        </button>
+        <span class="remote-title">Remote</span>
+        <button id="open-settings-btn" class="icon-btn" style="width:44px;height:44px;" title="GAS設定" aria-label="GAS設定">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- SwitchBot Hub 2 Sensor Strip -->
+      <article class="card hub-strip">
+        <div class="hub-metric">
+          <span class="hub-metric-label">Room Temp</span>
+          <span id="hub-temp-val" class="hub-metric-val">22.4°C</span>
+        </div>
+        <div class="hub-metric">
+          <span class="hub-metric-label">Humidity</span>
+          <span id="hub-humidity-val" class="hub-metric-val">46%</span>
+        </div>
+        <div class="hub-metric">
+          <span class="hub-metric-label">Light Level</span>
+          <span id="hub-light-val" class="hub-metric-val">Level 8</span>
+        </div>
+      </article>
+
+      <!-- Ceiling Light Card -->
+      <article class="card">
+        <div class="card-header">
+          <span class="card-title">Ceiling Light</span>
+          <span id="light-status-text" style="font-size:13px;font-weight:600;color:var(--text-secondary);">ON</span>
+        </div>
+        <div class="device-btn-row">
+          <button id="light-on-btn" class="device-btn active">ON</button>
+          <button id="light-off-btn" class="device-btn">OFF</button>
+        </div>
+      </article>
+
+      <!-- Air Conditioner Card -->
+      <article class="card">
+        <div class="card-header">
+          <span class="card-title">Air Conditioner</span>
+          <span id="ac-status-text" style="font-size:13px;font-weight:600;color:var(--text-secondary);">Heating</span>
+        </div>
+        <div class="ac-layout">
+          <div class="ac-left">
+            <div class="ac-modes">
+              <button class="mode-btn active" data-mode="Heating">暖房</button>
+              <button class="mode-btn" data-mode="Cooling">冷房</button>
+              <button class="mode-btn" data-mode="Dry">除湿</button>
+              <button id="ac-fan-btn" class="mode-btn" type="button">風量: 自動</button>
+            </div>
+            <button id="ac-off-btn" class="device-btn" style="width:100%;">OFF</button>
+          </div>
+
+          <!-- Single vertical pill for AC temperature -->
+          <div class="ac-temp-pill">
+            <button id="ac-temp-up" class="temp-step-btn" aria-label="温度を上げる">+</button>
+            <span id="ac-temp-val" class="temp-readout">23°C</span>
+            <button id="ac-temp-down" class="temp-step-btn" aria-label="温度を下げる">−</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Auto Dark Mode simulation -->
+      <article class="card">
+        <div class="card-header" style="margin-bottom:8px;">
+          <span class="card-title">Hub 2 Auto Dark Mode</span>
+          <button id="simulate-dark-btn" class="small-pill-btn">照度1をテスト</button>
+        </div>
+        <p style="font-size:13px;color:var(--text-secondary);line-height:1.5;">
+          SwitchBot Hub 2 の照度（lightLevel）が 1 になると自動でダークモードに切り替わります。
+        </p>
+      </article>
+    </section>
+  </main>
+
+  <!-- Settings Modal for GAS URL -->
+  <div id="settings-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="card-header" style="margin-bottom:6px;">
+        <span class="card-title">GAS Backend URL</span>
+      </div>
+      <p style="font-size:13px;color:var(--text-secondary);line-height:1.4;">
+        既存の Code.gs デプロイURLを設定すると、実機（GitHub Pages等）から SwitchBot・Spotify・Calendar API と連携できます。
+      </p>
+      <input id="gas-url-input" class="modal-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button id="close-settings-btn" class="small-pill-btn">閉じる</button>
+        <button id="save-settings-btn" class="small-pill-btn" style="background:var(--btn-gray-active);">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // --- State ---
+    const state = {
+      darkMode: false,
+      roomTemp: 22.4,
+      roomHumidity: 46,
+      lightLevel: 8,
+      weatherType: 'clear', // clear, cloudy, rain, snow
+      liveTrack: null,
+      lightOn: true,
+      acOn: true,
+      acMode: 'Heating',
+      acTemp: 23,
+      acWindDir: 'Auto',
+      acFanSpeed: '自動',
+      musicIdle: false,
+      musicPlaying: true,
+      trackIndex: 0,
+      tracks: [
+        { title: 'Midnight City Lights (Extended Night Drive Mix)', artist: 'Lofi Chill Sessions · Late Night Beats', hue: '#4f7cac' },
+        { title: 'Tokyo Raindrops', artist: 'Ambient Works', hue: '#5c6b73' },
+        { title: 'Morning Espresso', artist: 'Acoustic Trio', hue: '#8d6e63' }
+      ],
+      events: [
+        { id: 1, time: '09:30', title: '研究室ゼミ / Lab Meeting', sub: 'Online · Zoom', color: '#4f7cac', done: true },
+        { id: 2, time: '14:00', title: 'XRDデータ解析まとめ', sub: 'BZCYYb4411 / BZI55', color: '#5c8d89', done: false },
+        { id: 3, time: '19:30', title: '英会話レッスン', sub: '25 min', color: '#b5838d', done: false }
+      ],
+      gasUrl: ''
+    };
+
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const queryGas = params.get('gas');
+      if (queryGas && queryGas.startsWith('https://')) {
+        state.gasUrl = queryGas;
+        localStorage.setItem('smart_phone_gas_url', queryGas);
+      } else {
+        const savedUrl = localStorage.getItem('smart_phone_gas_url');
+        if (savedUrl) state.gasUrl = savedUrl;
+      }
+    } catch (e) {}
+
+    // --- Helpers ---
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    // --- 1. Clock (24h + English Date) ---
+    function updateClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('clock-time').textContent = `${hh}:${mm}`;
+      const formattedDate = now.toLocaleDateString('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+      });
+      document.getElementById('clock-date').textContent = formattedDate;
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // --- 2. Weather & Atmospheric Canvas ---
+    function getWeatherIconSVG(type, size = 34) {
+      if (type === 'clear') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="rgba(255,196,61,0.35)"/><line x1="12" y1="2" x2="12" y2="4.5"/><line x1="12" y1="19.5" x2="12" y2="22"/><line x1="4.22" y1="4.22" x2="6" y2="6"/><line x1="18" y1="18" x2="19.78" y2="19.78"/><line x1="2" y1="12" x2="4.5" y2="12"/><line x1="19.5" y1="12" x2="22" y2="12"/><line x1="4.22" y1="19.78" x2="6" y2="18"/><line x1="18" y1="6" x2="19.78" y2="4.22"/></svg>`;
+      }
+      if (type === 'rain') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M17.5 15H7a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 8.5a3.5 3.5 0 0 1 .5 6.5Z"/><line x1="9" y1="18" x2="8" y2="21"/><line x1="13" y1="18" x2="12" y2="21"/><line x1="17" y1="18" x2="16" y2="21"/></svg>`;
+      }
+      if (type === 'snow') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M17.5 15H7a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 8.5a3.5 3.5 0 0 1 .5 6.5Z"/><circle cx="9" cy="19.5" r="0.8" fill="currentColor"/><circle cx="13" cy="20.5" r="0.8" fill="currentColor"/><circle cx="16.5" cy="19" r="0.8" fill="currentColor"/></svg>`;
+      }
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M17.5 17H7a4.5 4.5 0 0 1-.5-8.97A5.5 5.5 0 0 1 17 9.5a3.75 3.75 0 0 1 .5 7.5Z"/></svg>`;
+    }
+
+    function mapWmoCode(code) {
+      if (code === 0 || code === 1) return { type: 'clear', label: 'Clear' };
+      if (code >= 2 && code <= 48) return { type: 'cloudy', label: 'Cloudy' };
+      if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { type: 'snow', label: 'Snow' };
+      return { type: 'rain', label: 'Rain' };
+    }
+
+    function applyWeatherClass(type) {
+      state.weatherType = type;
+      document.body.classList.remove('weather-clear', 'weather-cloudy', 'weather-rain', 'weather-snow');
+      document.body.classList.add(`weather-${type}`);
+    }
+
+    function renderWeather(currentTemp, currentType, currentLabel, hourlyList) {
+      applyWeatherClass(currentType);
+      document.getElementById('weather-current-icon').innerHTML = getWeatherIconSVG(currentType, 40);
+      document.getElementById('weather-temp-now').textContent = `${Math.round(currentTemp)}°C`;
+      document.getElementById('weather-cond').textContent = currentLabel;
+
+      const container = document.getElementById('weather-hourly');
+      container.innerHTML = hourlyList.map((item, idx) => `
+        <div class="hour-item ${idx === 0 ? 'now' : ''}">
+          <span class="hour-time">${item.label}</span>
+          ${getWeatherIconSVG(item.type, 22)}
+          <span class="hour-temp">${Math.round(item.temp)}°</span>
+        </div>
+      `).join('');
+    }
+
+    async function loadWeather() {
+      // Fallback hourly data
+      const nowHour = new Date().getHours();
+      const fallbackHourly = Array.from({ length: 6 }, (_, i) => {
+        const h = (nowHour + i) % 24;
+        return {
+          label: i === 0 ? 'Now' : `${String(h).padStart(2, '0')}:00`,
+          temp: 11 - i * 0.6,
+          type: i >= 4 ? 'cloudy' : 'clear'
+        };
+      });
+      renderWeather(11, 'clear', 'Clear', fallbackHourly);
+
+      try {
+        const url = 'https://api.open-meteo.com/v1/forecast?latitude=35.5467&longitude=139.4467&current=temperature_2m,weather_code&hourly=temperature_2m,weather_code&timezone=Asia%2FTokyo&forecast_days=2';
+        const res = await fetch(url);
+        if (!res.ok) return;
+        const data = await res.json();
+        const curInfo = mapWmoCode(data.current.weather_code);
+
+        const nowIsoPrefix = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Tokyo' }).slice(0, 13).replace(' ', 'T');
+        let startIdx = data.hourly.time.findIndex(t => t.startsWith(nowIsoPrefix));
+        if (startIdx < 0) startIdx = 0;
+
+        const hourlyList = [];
+        for (let i = 0; i < 6; i++) {
+          const idx = startIdx + i;
+          if (idx >= data.hourly.time.length) break;
+          const info = mapWmoCode(data.hourly.weather_code[idx]);
+          hourlyList.push({
+            label: i === 0 ? 'Now' : data.hourly.time[idx].slice(11, 16),
+            temp: data.hourly.temperature_2m[idx],
+            type: info.type
+          });
+        }
+        renderWeather(data.current.temperature_2m, curInfo.type, curInfo.label, hourlyList);
+      } catch (e) {
+        // Keep fallback
+      }
+    }
+    loadWeather();
+
+    document.getElementById('weather-cycle-btn').addEventListener('click', () => {
+      const order = ['clear', 'cloudy', 'rain', 'snow'];
+      const labels = { clear: 'Clear', cloudy: 'Cloudy', rain: 'Rain', snow: 'Snow' };
+      const next = order[(order.indexOf(state.weatherType) + 1) % order.length];
+      applyWeatherClass(next);
+      document.getElementById('weather-current-icon').innerHTML = getWeatherIconSVG(next, 40);
+      document.getElementById('weather-cond').textContent = labels[next];
+      showToast(`天気背景: ${labels[next]}`);
+    });
+
+    // Canvas Rain/Snow particles
+    const canvas = document.getElementById('weather-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    const phoneFrame = document.querySelector('.phone-frame');
+    function resizeCanvas() {
+      canvas.width = phoneFrame ? phoneFrame.clientWidth : window.innerWidth;
+      canvas.height = phoneFrame ? phoneFrame.clientHeight : window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    const stars = [];
+    for (let i = 0; i < 42; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * (canvas.height * 0.7),
+        r: 0.8 + Math.random() * 1.4,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.015 + Math.random() * 0.025
+      });
+    }
+
+    for (let i = 0; i < 55; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vy: 1.5 + Math.random() * 3,
+        size: 1.5 + Math.random() * 2.2
+      });
+    }
+
+    function animateWeatherCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (state.darkMode && state.weatherType === 'clear') {
+        stars.forEach(st => {
+          st.phase += st.speed;
+          const alpha = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(st.phase));
+          ctx.fillStyle = `rgba(220, 235, 255, ${alpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      } else if (state.weatherType === 'rain' || state.weatherType === 'snow') {
+        ctx.strokeStyle = state.darkMode ? 'rgba(180,210,255,0.42)' : 'rgba(70,105,150,0.42)';
+        ctx.fillStyle = state.darkMode ? 'rgba(255,255,255,0.6)' : 'rgba(255,255,255,0.92)';
+        particles.forEach(p => {
+          if (state.weatherType === 'rain') {
+            p.y += p.vy * 2.6;
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p.x - 1.5, p.y + 12);
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+          } else {
+            p.y += p.vy * 0.65;
+            p.x += Math.sin(p.y * 0.02) * 0.4;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          if (p.y > canvas.height) {
+            p.y = -15;
+            p.x = Math.random() * canvas.width;
+          }
+        });
+      }
+      requestAnimationFrame(animateWeatherCanvas);
+    }
+    animateWeatherCanvas();
+
+    // --- 3. Calendar ---
+    function renderCalendar() {
+      const list = document.getElementById('calendar-list');
+      list.innerHTML = state.events.map(ev => `
+        <div class="event-row ${ev.done ? 'done' : ''}" data-id="${ev.id}">
+          <span class="event-dot" style="background:${ev.color};"></span>
+          <span class="event-time">${ev.time}</span>
+          <div class="event-info">
+            <div class="event-title">${ev.title}</div>
+            <div class="event-sub">${ev.sub}</div>
+          </div>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('.event-row').forEach(row => {
+        row.addEventListener('click', () => {
+          const id = Number(row.dataset.id);
+          const ev = state.events.find(item => item.id === id);
+          if (ev) {
+            ev.done = !ev.done;
+            renderCalendar();
+          }
+        });
+      });
+    }
+    renderCalendar();
+
+    document.getElementById('add-event-btn').addEventListener('click', () => {
+      const nextNum = state.events.length + 1;
+      state.events.push({
+        id: Date.now(),
+        time: '21:30',
+        title: `新しい予定 #${nextNum}`,
+        sub: 'Google Calendar',
+        color: '#6b705c',
+        done: false
+      });
+      renderCalendar();
+      showToast('サンプル予定を追加しました');
+    });
+
+    // --- 4. Music by Spotify ---
+    function applyMarquee(el) {
+      el.classList.remove('scrolling');
+      el.style.removeProperty('--marquee-shift');
+      el.style.removeProperty('--marquee-dur');
+      const wrap = el.parentElement;
+      if (!wrap) return;
+      const overflow = el.scrollWidth - wrap.clientWidth;
+      if (overflow > 2) {
+        el.style.setProperty('--marquee-shift', `${overflow + 8}px`);
+        el.style.setProperty('--marquee-dur', `${Math.max(5, Math.round(overflow / 18) + 3)}s`);
+        el.classList.add('scrolling');
+      }
+    }
+
+    function renderMusic() {
+      const art = document.getElementById('album-art');
+      const trackEl = document.getElementById('music-track');
+      const artistEl = document.getElementById('music-artist');
+      const playIconEl = document.getElementById('play-pause-icon');
+
+      if (state.musicIdle) {
+        art.style.background = 'var(--note-icon-bg)';
+        art.innerHTML = `<svg width="34" height="34" viewBox="0 0 24 24" fill="var(--note-icon-fill)"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>`;
+        trackEl.textContent = 'Not Playing';
+        artistEl.textContent = 'Spotify Idle';
+      } else if (state.liveTrack) {
+        if (state.liveTrack.albumArt) {
+          art.style.background = 'var(--note-icon-bg)';
+          art.innerHTML = `<img src="${state.liveTrack.albumArt}" alt="Album Art" style="width:100%;height:100%;object-fit:cover;" />`;
+        } else {
+          art.style.background = 'linear-gradient(135deg, #4f7cac, #222a3a)';
+          art.innerHTML = `<svg width="32" height="32" viewBox="0 0 24 24" fill="#ffffff" opacity="0.9"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>`;
+        }
+        trackEl.textContent = state.liveTrack.title || 'Unknown Track';
+        artistEl.textContent = state.liveTrack.artist || '';
+      } else {
+        const t = state.tracks[state.trackIndex];
+        art.style.background = `linear-gradient(135deg, ${t.hue}, #222a3a)`;
+        art.innerHTML = `<svg width="32" height="32" viewBox="0 0 24 24" fill="#ffffff" opacity="0.9"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>`;
+        trackEl.textContent = t.title;
+        artistEl.textContent = t.artist;
+      }
+
+      requestAnimationFrame(() => {
+        applyMarquee(trackEl);
+        applyMarquee(artistEl);
+      });
+
+      playIconEl.innerHTML = state.musicPlaying && !state.musicIdle
+        ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>`
+        : `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>`;
+    }
+    renderMusic();
+
+    document.getElementById('music-idle-toggle').addEventListener('click', () => {
+      state.musicIdle = !state.musicIdle;
+      renderMusic();
+    });
+    function isLiveMode() {
+      return Boolean(state.gasUrl && state.gasUrl.startsWith('https://'));
+    }
+
+    async function callGas(params = {}) {
+      if (!isLiveMode()) return null;
+      try {
+        const url = new URL(state.gasUrl);
+        Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, String(v)));
+        const res = await fetch(url.toString());
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } catch (err) {
+        showToast('GAS通信エラー');
+        return null;
+      }
+    }
+
+    async function sendSpotifyCmd(cmd) {
+      if (isLiveMode()) {
+        await callGas({ action: 'spotifyControl', cmd });
+        setTimeout(syncDashboard, 600);
+      }
+    }
+
+    document.getElementById('play-pause-btn').addEventListener('click', () => {
+      if (state.musicIdle) state.musicIdle = false;
+      state.musicPlaying = !state.musicPlaying;
+      renderMusic();
+      sendSpotifyCmd('playpause');
+    });
+    document.getElementById('prev-track-btn').addEventListener('click', () => {
+      state.musicIdle = false;
+      if (!isLiveMode()) {
+        state.trackIndex = (state.trackIndex - 1 + state.tracks.length) % state.tracks.length;
+      }
+      renderMusic();
+      sendSpotifyCmd('prev');
+    });
+    document.getElementById('next-track-btn').addEventListener('click', () => {
+      state.musicIdle = false;
+      if (!isLiveMode()) {
+        state.trackIndex = (state.trackIndex + 1) % state.tracks.length;
+      }
+      renderMusic();
+      sendSpotifyCmd('next');
+    });
+
+    // --- 5. View Navigation & Theme ---
+    const dashboardView = document.getElementById('dashboard-view');
+    const remoteView = document.getElementById('remote-view');
+
+    document.getElementById('open-remote-btn').addEventListener('click', () => {
+      dashboardView.classList.add('hidden');
+      remoteView.classList.remove('hidden');
+    });
+
+    document.getElementById('back-dashboard-btn').addEventListener('click', () => {
+      remoteView.classList.add('hidden');
+      dashboardView.classList.remove('hidden');
+    });
+
+    function setDarkMode(enable) {
+      state.darkMode = enable;
+      document.body.classList.toggle('dark', enable);
+    }
+
+    document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+      setDarkMode(!state.darkMode);
+    });
+
+    // --- 6. Remote Controls (SwitchBot Hub 2 Simulation) ---
+    function renderRemote() {
+      document.getElementById('light-on-btn').classList.toggle('active', state.lightOn);
+      document.getElementById('light-off-btn').classList.toggle('active', !state.lightOn);
+      document.getElementById('light-status-text').textContent = state.lightOn ? 'ON' : 'OFF';
+
+      document.getElementById('ac-off-btn').classList.toggle('active', !state.acOn);
+      document.getElementById('ac-temp-val').textContent = `${state.acTemp}°C`;
+      document.getElementById('ac-status-text').textContent = state.acOn
+        ? `${state.acMode} · 風量:${state.acFanSpeed}`
+        : 'OFF';
+      document.getElementById('ac-fan-btn').textContent = `風量: ${state.acFanSpeed}`;
+
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === state.acMode);
+      });
+      document.getElementById('hub-temp-val').textContent = `${state.roomTemp}°C`;
+      document.getElementById('hub-humidity-val').textContent = `${state.roomHumidity}%`;
+      document.getElementById('hub-light-val').textContent = `Level ${state.lightLevel}`;
+    }
+    renderRemote();
+
+    function sendAcCommand() {
+      if (isLiveMode()) {
+        callGas({
+          action: 'ac',
+          power: state.acOn ? 'on' : 'off',
+          mode: state.acMode,
+          temp: state.acTemp,
+          fan: state.acFanSpeed
+        });
+      }
+    }
+
+    document.getElementById('light-on-btn').addEventListener('click', () => {
+      state.lightOn = true;
+      renderRemote();
+      showToast('シーリングライト: ON');
+      if (isLiveMode()) callGas({ action: 'light', power: 'on' });
+    });
+    document.getElementById('light-off-btn').addEventListener('click', () => {
+      state.lightOn = false;
+      renderRemote();
+      showToast('シーリングライト: OFF');
+      if (isLiveMode()) callGas({ action: 'light', power: 'off' });
+    });
+    document.getElementById('ac-off-btn').addEventListener('click', () => {
+      state.acOn = false;
+      renderRemote();
+      showToast('エアコン: OFF');
+      sendAcCommand();
+    });
+
+    document.querySelectorAll('.mode-btn:not(#ac-fan-btn)').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.acMode = btn.dataset.mode;
+        state.acOn = true;
+        renderRemote();
+        showToast(`運転モード: ${btn.textContent}`);
+        sendAcCommand();
+      });
+    });
+
+    document.getElementById('ac-temp-up').addEventListener('click', () => {
+      if (state.acTemp < 30) state.acTemp += 1;
+      state.acOn = true;
+      renderRemote();
+      sendAcCommand();
+    });
+    document.getElementById('ac-temp-down').addEventListener('click', () => {
+      if (state.acTemp > 16) state.acTemp -= 1;
+      state.acOn = true;
+      renderRemote();
+      sendAcCommand();
+    });
+
+    document.getElementById('ac-fan-btn').addEventListener('click', () => {
+      const speeds = ['自動', '弱', '中', '強'];
+      state.acFanSpeed = speeds[(speeds.indexOf(state.acFanSpeed) + 1) % speeds.length];
+      state.acOn = true;
+      renderRemote();
+      showToast(`風量: ${state.acFanSpeed}`);
+      sendAcCommand();
+    });
+
+
+    document.getElementById('simulate-dark-btn').addEventListener('click', () => {
+      if (state.lightLevel === 1) {
+        state.lightLevel = 8;
+        setDarkMode(false);
+        showToast('照度 Level 8 → ライトモード');
+      } else {
+        state.lightLevel = 1;
+        setDarkMode(true);
+        showToast('照度 Level 1 → 自動ダークモード');
+      }
+      renderRemote();
+    });
+
+    // --- 7. Settings Modal ---
+    const modal = document.getElementById('settings-modal');
+    const urlInput = document.getElementById('gas-url-input');
+    document.getElementById('open-settings-btn').addEventListener('click', () => {
+      urlInput.value = state.gasUrl;
+      modal.classList.add('open');
+    });
+    document.getElementById('close-settings-btn').addEventListener('click', () => {
+      modal.classList.remove('open');
+    });
+    document.getElementById('save-settings-btn').addEventListener('click', () => {
+      state.gasUrl = urlInput.value.trim();
+      try {
+        localStorage.setItem('smart_phone_gas_url', state.gasUrl);
+      } catch (e) {}
+      modal.classList.remove('open');
+      updateDemoButtons();
+      if (isLiveMode()) {
+        showToast('GAS連携を開始します');
+        syncDashboard();
+      } else {
+        state.liveTrack = null;
+        showToast('デモモードに切り替えました');
+      }
+    });
+
+    function updateDemoButtons() {
+      const hide = isLiveMode();
+      ['weather-cycle-btn', 'add-event-btn', 'music-idle-toggle', 'simulate-dark-btn'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = hide ? 'none' : '';
+      });
+    }
+
+    async function syncDashboard() {
+      if (!isLiveMode()) return;
+      const data = await callGas({ action: 'getDashboard' });
+      if (!data) return;
+
+      const sb = data.switchbot || data.hub;
+      if (sb) {
+        if (typeof sb.temperature === 'number') state.roomTemp = sb.temperature;
+        if (typeof sb.humidity === 'number') state.roomHumidity = sb.humidity;
+        if (typeof sb.lightLevel === 'number') {
+          state.lightLevel = sb.lightLevel;
+          setDarkMode(sb.lightLevel <= 1);
+        }
+        renderRemote();
+      }
+
+      const cal = data.calendar || data.events;
+      if (Array.isArray(cal)) {
+        state.events = cal.map((ev, i) => ({
+          id: ev.id || i + 1,
+          time: ev.time || ev.start || '',
+          title: ev.title || ev.summary || '',
+          sub: ev.sub || ev.location || '',
+          color: ev.color || '#4f7cac',
+          done: Boolean(ev.done)
+        }));
+        renderCalendar();
+      }
+
+      const sp = data.spotify || data.music;
+      if (sp) {
+        if (!sp.isPlaying && !sp.title && !sp.track) {
+          state.musicIdle = true;
+          state.musicPlaying = false;
+          state.liveTrack = null;
+        } else {
+          state.musicIdle = false;
+          state.musicPlaying = Boolean(sp.isPlaying !== false);
+          state.liveTrack = {
+            title: sp.title || sp.track || '',
+            artist: sp.artist || '',
+            albumArt: sp.albumArt || sp.image || ''
+          };
+        }
+        renderMusic();
+      }
+    }
+
+    updateDemoButtons();
+    if (isLiveMode()) {
+      syncDashboard();
+    }
+    setInterval(() => {
+      if (isLiveMode()) syncDashboard();
+    }, 15000);
+    setInterval(loadWeather, 15 * 60 * 1000);
+  </script>
+</body>
+</html>
