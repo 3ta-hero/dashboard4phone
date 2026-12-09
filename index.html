@@ -213,6 +213,96 @@
       display: none;
     }
 
+    /* Landscape mode (manual toggle or mobile landscape orientation) */
+    body.landscape .phone-frame {
+      max-width: min(860px, calc(100vw - 32px));
+      min-height: min(484px, calc(100dvh - 32px));
+      padding: 16px 20px;
+    }
+    body.landscape #dashboard-view:not(.hidden) {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      grid-template-rows: auto auto 1fr;
+      gap: 12px 16px;
+      align-items: stretch;
+    }
+    body.landscape .clock-header {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      padding: 2px 2px 0;
+    }
+    body.landscape .dash-weather {
+      grid-column: 1;
+      grid-row: 2;
+    }
+    body.landscape .dash-music {
+      grid-column: 1;
+      grid-row: 3;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    body.landscape .dash-calendar {
+      grid-column: 2;
+      grid-row: 2 / span 2;
+      display: flex;
+      flex-direction: column;
+    }
+    body.landscape #remote-view:not(.hidden) {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 16px;
+      align-content: start;
+    }
+    body.landscape .remote-topbar,
+    body.landscape .hub-strip {
+      grid-column: 1 / -1;
+    }
+    body.landscape .remote-light-card {
+      grid-column: 1;
+    }
+    body.landscape .remote-ac-card {
+      grid-column: 2;
+      grid-row: 3 / span 2;
+    }
+    body.landscape .remote-dark-card {
+      grid-column: 1;
+    }
+
+    @media (orientation: landscape) and (max-height: 600px) {
+      body {
+        padding: 0;
+      }
+      .phone-frame {
+        max-width: 100%;
+        min-height: 100dvh;
+        border: none;
+        box-shadow: none;
+        padding: 12px 18px;
+      }
+      #dashboard-view:not(.hidden) {
+        display: grid;
+        grid-template-columns: 1.05fr 1fr;
+        grid-template-rows: auto auto 1fr;
+        gap: 10px 16px;
+        align-items: stretch;
+      }
+      .clock-header { grid-column: 1 / -1; grid-row: 1; padding: 2px 2px 0; }
+      .dash-weather { grid-column: 1; grid-row: 2; }
+      .dash-music { grid-column: 1; grid-row: 3; display: flex; flex-direction: column; justify-content: center; }
+      .dash-calendar { grid-column: 2; grid-row: 2 / span 2; display: flex; flex-direction: column; }
+      #remote-view:not(.hidden) {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px 16px;
+        align-content: start;
+      }
+      .remote-topbar, .hub-strip { grid-column: 1 / -1; }
+      .remote-light-card { grid-column: 1; }
+      .remote-ac-card { grid-column: 2; grid-row: 3 / span 2; }
+      .remote-dark-card { grid-column: 1; }
+    }
+
     /* Card base */
     .card {
       background: var(--card-bg);
@@ -784,6 +874,12 @@
           <div id="clock-date" class="clock-date">Wed, Dec 9, 2026</div>
         </div>
         <div class="header-actions">
+          <button id="orient-toggle-btn" class="icon-btn" title="縦/横表示切替" aria-label="縦/横表示切替">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="6" width="16" height="12" rx="2"/>
+              <path d="M9 12h6"/>
+            </svg>
+          </button>
           <button id="theme-toggle-btn" class="icon-btn" title="ライト/ダーク切替" aria-label="ライト/ダーク切替">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
@@ -804,7 +900,7 @@
       </header>
 
       <!-- 2. Hourly Weather -->
-      <article class="card">
+      <article class="card dash-weather">
         <div class="card-header">
           <span class="card-title">Hourly Weather</span>
           <button id="weather-cycle-btn" class="small-pill-btn">背景テスト</button>
@@ -823,7 +919,7 @@
       </article>
 
       <!-- 3. Calendar -->
-      <article class="card">
+      <article class="card dash-calendar">
         <div class="card-header">
           <span class="card-title">Today's Schedule</span>
           <button id="add-event-btn" class="small-pill-btn">+ 予定追加</button>
@@ -832,7 +928,7 @@
       </article>
 
       <!-- 4. Current Music (Spotify) -->
-      <article class="card">
+      <article class="card dash-music">
         <div class="card-header">
           <span class="card-title">MUSIC <span class="spotify-credit">by Spotify</span></span>
           <button id="music-idle-toggle" class="small-pill-btn">Idle切替</button>
@@ -895,7 +991,7 @@
       </article>
 
       <!-- Ceiling Light Card -->
-      <article class="card">
+      <article class="card remote-light-card">
         <div class="card-header">
           <span class="card-title">Ceiling Light</span>
           <span id="light-status-text" style="font-size:13px;font-weight:600;color:var(--text-secondary);">ON</span>
@@ -907,7 +1003,7 @@
       </article>
 
       <!-- Air Conditioner Card -->
-      <article class="card">
+      <article class="card remote-ac-card">
         <div class="card-header">
           <span class="card-title">Air Conditioner</span>
           <span id="ac-status-text" style="font-size:13px;font-weight:600;color:var(--text-secondary);">Heating</span>
@@ -933,7 +1029,7 @@
       </article>
 
       <!-- Auto Dark Mode simulation -->
-      <article class="card">
+      <article class="card remote-dark-card">
         <div class="card-header" style="margin-bottom:8px;">
           <span class="card-title">Hub 2 Auto Dark Mode</span>
           <button id="simulate-dark-btn" class="small-pill-btn">照度1をテスト</button>
@@ -1386,6 +1482,13 @@
       setDarkMode(!state.darkMode);
     });
 
+    document.getElementById('orient-toggle-btn').addEventListener('click', () => {
+      const isLand = document.body.classList.toggle('landscape');
+      resizeCanvas();
+      renderMusic();
+      showToast(isLand ? '横表示モード' : '縦表示モード');
+    });
+
     // --- 6. Remote Controls (SwitchBot Hub 2 Simulation) ---
     function renderRemote() {
       document.getElementById('light-on-btn').classList.toggle('active', state.lightOn);
@@ -1432,13 +1535,19 @@
       state.lightOn = true;
       renderRemote();
       showToast('シーリングライト: ON');
-      if (isLiveMode()) callGasPost({ action: 'controlSwitchBot', target: 'light', cmd: 'on' });
+      if (isLiveMode()) {
+        callGasPost({ action: 'controlSwitchBot', target: 'light', cmd: 'on' });
+        setTimeout(() => syncDashboard(true), 2500);
+      }
     });
     document.getElementById('light-off-btn').addEventListener('click', () => {
       state.lightOn = false;
       renderRemote();
       showToast('シーリングライト: OFF');
-      if (isLiveMode()) callGasPost({ action: 'controlSwitchBot', target: 'light', cmd: 'off' });
+      if (isLiveMode()) {
+        callGasPost({ action: 'controlSwitchBot', target: 'light', cmd: 'off' });
+        setTimeout(() => syncDashboard(true), 2500);
+      }
     });
     document.getElementById('ac-off-btn').addEventListener('click', () => {
       state.acOn = false;
@@ -1549,11 +1658,15 @@
 
       if (data.hub2) {
         const sb = data.hub2;
-        if (typeof sb.temp === 'number') state.roomTemp = sb.temp;
-        if (typeof sb.humidity === 'number') state.roomHumidity = sb.humidity;
-        if (typeof sb.lightLevel === 'number') {
-          state.lightLevel = sb.lightLevel;
-          setDarkMode(sb.lightLevel <= 1);
+        if (sb.temp !== null && sb.temp !== undefined && !isNaN(Number(sb.temp))) {
+          state.roomTemp = Number(sb.temp);
+        }
+        if (sb.humidity !== null && sb.humidity !== undefined && !isNaN(Number(sb.humidity))) {
+          state.roomHumidity = Number(sb.humidity);
+        }
+        if (sb.lightLevel !== null && sb.lightLevel !== undefined && !isNaN(Number(sb.lightLevel))) {
+          state.lightLevel = Number(sb.lightLevel);
+          setDarkMode(state.lightLevel <= 1);
         }
         renderRemote();
       }
@@ -1595,11 +1708,15 @@
     }
 
     updateDemoButtons();
+    let pollCount = 0;
     if (isLiveMode()) {
-      syncDashboard();
+      syncDashboard(true);
     }
     setInterval(() => {
-      if (isLiveMode()) syncDashboard();
+      if (isLiveMode()) {
+        pollCount += 1;
+        syncDashboard(pollCount % 4 === 0);
+      }
     }, 15000);
     setInterval(loadWeather, 15 * 60 * 1000);
   </script>
