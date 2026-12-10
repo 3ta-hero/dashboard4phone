@@ -291,7 +291,7 @@
     body.landscape .remote-ac-card { grid-column: 2; grid-row: 3 / span 2; }
     body.landscape .remote-dark-card { grid-column: 1; }
 
-    @media (orientation: landscape) and (max-height: 600px) {
+    @media (orientation: landscape) and (max-height: 760px), (orientation: landscape) and (pointer: coarse) {
       body, body.landscape {
         padding: 0;
         display: block;
@@ -1105,6 +1105,8 @@
     // --- State ---
     const state = {
       darkMode: false,
+      manualThemeOverride: false,
+      lastAutoDark: null,
       roomTemp: 22.4,
       roomHumidity: 46,
       lightLevel: 8,
@@ -1520,8 +1522,36 @@
     }
 
     document.getElementById('theme-toggle-btn').addEventListener('click', () => {
-      setDarkMode(!state.darkMode);
+      const next = !state.darkMode;
+      setDarkMode(next);
+      const autoDarkNow = state.lightLevel <= 1;
+      state.lastAutoDark = autoDarkNow;
+      state.manualThemeOverride = (next !== autoDarkNow);
+      showToast(state.manualThemeOverride
+        ? (next ? 'ダークモード（手動固定）' : 'ライトモード（手動固定）')
+        : 'オートテーマに戻しました');
     });
+
+    const orientMq = window.matchMedia('(orientation: landscape)');
+    const isTouchDevice = () => window.matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+
+    function applyAutoOrientation() {
+      if (isTouchDevice()) {
+        document.body.classList.toggle('landscape', orientMq.matches);
+        resizeCanvas();
+        renderMusic();
+      }
+    }
+
+    if (orientMq.addEventListener) {
+      orientMq.addEventListener('change', applyAutoOrientation);
+    } else if (orientMq.addListener) {
+      orientMq.addListener(applyAutoOrientation);
+    }
+    window.addEventListener('orientationchange', () => {
+      setTimeout(applyAutoOrientation, 120);
+    });
+    applyAutoOrientation();
 
     document.getElementById('orient-toggle-btn').addEventListener('click', () => {
       const isLand = document.body.classList.toggle('landscape');
@@ -1707,7 +1737,15 @@
         }
         if (sb.lightLevel !== null && sb.lightLevel !== undefined && !isNaN(Number(sb.lightLevel))) {
           state.lightLevel = Number(sb.lightLevel);
-          setDarkMode(state.lightLevel <= 1);
+          const autoDark = state.lightLevel <= 1;
+          if (!state.manualThemeOverride) {
+            state.lastAutoDark = autoDark;
+            setDarkMode(autoDark);
+          } else if (state.lastAutoDark !== null && autoDark !== state.lastAutoDark) {
+            state.manualThemeOverride = false;
+            state.lastAutoDark = autoDark;
+            setDarkMode(autoDark);
+          }
         }
         renderRemote();
       }
