@@ -239,7 +239,7 @@
     }
 
     .clock-time {
-      font-size: 88px;
+      font-size: 104px;
       font-weight: 600;
       line-height: 0.95;
       letter-spacing: -0.03em;
@@ -248,7 +248,7 @@
 
     .clock-date {
       margin-top: 6px;
-      font-size: 15px;
+      font-size: 20px;
       font-weight: 500;
       color: var(--text-secondary);
       white-space: nowrap;
@@ -280,7 +280,7 @@
     }
 
     .weather-temp-now {
-      font-size: 38px;
+      font-size: 46px;
       font-weight: 600;
       letter-spacing: -0.02em;
       font-variant-numeric: tabular-nums;
@@ -288,7 +288,7 @@
     }
 
     .weather-loc {
-      font-size: 15px;
+      font-size: 20px;
       font-weight: 600;
       letter-spacing: 0.04em;
       text-transform: uppercase;
@@ -327,7 +327,7 @@
       align-items: flex-end;
       justify-content: flex-end;
       width: 100%;
-      gap: 18px;
+      gap: 16px;
       max-width: 100%;
       overflow-x: auto;
       scrollbar-width: none;
@@ -353,7 +353,7 @@
       gap: 4px;
     }
     .hour-time {
-      font-size: 12px;
+      font-size: 16px;
       font-weight: 500;
       color: var(--text-secondary);
       font-variant-numeric: tabular-nums;
@@ -364,7 +364,7 @@
       font-weight: 600;
     }
     .hour-temp {
-      font-size: 15px;
+      font-size: 20px;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
       line-height: 1.1;
@@ -413,7 +413,7 @@
     }
 
     .card-title {
-      font-size: 12px;
+      font-size: 17px;
       font-weight: 600;
       letter-spacing: 0.05em;
       text-transform: uppercase;
@@ -422,7 +422,7 @@
 
     .spotify-credit {
       text-transform: none;
-      font-size: 11px;
+      font-size: 14px;
       font-weight: 300;
       letter-spacing: 0.01em;
       color: var(--text-muted);
@@ -434,8 +434,8 @@
       background: var(--btn-gray);
       color: var(--text-primary);
       border-radius: 9px;
-      padding: 4px 9px;
-      font-size: 11px;
+      padding: 4px 10px;
+      font-size: 15px;
       font-weight: 600;
       cursor: pointer;
       transition: background 0.15s ease;
@@ -487,11 +487,11 @@
     }
 
     .event-time {
-      font-size: 13px;
+      font-size: 19px;
       font-weight: 600;
       color: var(--text-secondary);
       font-variant-numeric: tabular-nums;
-      min-width: 46px;
+      min-width: 60px;
     }
 
     .event-info {
@@ -500,7 +500,7 @@
     }
 
     .event-title {
-      font-size: 14px;
+      font-size: 20px;
       font-weight: 500;
       white-space: nowrap;
       overflow: hidden;
@@ -508,7 +508,7 @@
     }
 
     .event-sub {
-      font-size: 11px;
+      font-size: 15px;
       color: var(--text-muted);
       margin-top: 1px;
       white-space: nowrap;
@@ -568,13 +568,13 @@
     }
 
     .music-track {
-      font-size: 15px;
+      font-size: 22px;
       font-weight: 600;
       line-height: 1.2;
     }
 
     .music-artist {
-      font-size: 12px;
+      font-size: 17px;
       color: var(--text-secondary);
       margin-top: 2px;
       line-height: 1.2;
@@ -632,7 +632,7 @@
     }
 
     .hub-metric-label {
-      font-size: 11px;
+      font-size: 16px;
       font-weight: 600;
       color: var(--text-muted);
       text-transform: uppercase;
@@ -640,7 +640,7 @@
     }
 
     .hub-metric-val {
-      font-size: 38px;
+      font-size: 46px;
       font-weight: 600;
       letter-spacing: -0.02em;
       font-variant-numeric: tabular-nums;
@@ -668,7 +668,7 @@
     }
 
     .section-label {
-      font-size: 11px;
+      font-size: 16px;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -676,7 +676,7 @@
     }
 
     .section-status {
-      font-size: 12px;
+      font-size: 16px;
       font-weight: 600;
       color: var(--text-secondary);
     }
@@ -696,7 +696,7 @@
       border: 1px solid transparent;
       background: var(--btn-gray);
       color: var(--text-primary);
-      font-size: 15px;
+      font-size: 22px;
       font-weight: 600;
       cursor: pointer;
       transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
@@ -735,7 +735,7 @@
       border: 1px solid transparent;
       background: var(--btn-gray);
       color: var(--text-primary);
-      font-size: 13px;
+      font-size: 19px;
       font-weight: 500;
       cursor: pointer;
       transition: background 0.15s ease, border-color 0.15s ease;
@@ -770,7 +770,7 @@
       border: none;
       background: transparent;
       color: var(--text-primary);
-      font-size: 21px;
+      font-size: 28px;
       font-weight: 600;
       cursor: pointer;
       display: flex;
@@ -782,7 +782,7 @@
     }
 
     .temp-readout {
-      font-size: 18px;
+      font-size: 24px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
@@ -1118,14 +1118,14 @@
 
     function renderWeather(currentTemp, currentType, hourlyList) {
       applyWeatherClass(currentType);
-      document.getElementById('weather-current-icon').innerHTML = getWeatherIconSVG(currentType, 38);
+      document.getElementById('weather-current-icon').innerHTML = getWeatherIconSVG(currentType, 44);
       document.getElementById('weather-temp-now').textContent = `${Math.round(currentTemp)}°C`;
 
       const container = document.getElementById('weather-hourly');
       container.innerHTML = hourlyList.map((item, idx) => `
         <div class="hour-item ${idx === 0 ? 'now' : ''}">
           <div class="hour-top">
-            ${getWeatherIconSVG(item.type, 20)}
+            ${getWeatherIconSVG(item.type, 24)}
             <span class="hour-temp">${Math.round(item.temp)}°</span>
           </div>
           <span class="hour-time">${item.label}</span>
@@ -1269,7 +1269,7 @@
         const msg = isLiveMode()
           ? '本日の予定はありません'
           : 'GAS未設定（右上の⚙からURLを設定してください）';
-        list.innerHTML = `<div style="font-size:13px;color:var(--text-muted);padding:10px 4px;">${msg}</div>`;
+        list.innerHTML = `<div style="font-size:18px;color:var(--text-muted);padding:10px 4px;">${msg}</div>`;
         return;
       }
       list.innerHTML = state.events.map(ev => `
