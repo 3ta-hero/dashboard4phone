@@ -314,9 +314,9 @@
     }
 
     .icon-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
       border: 1px solid var(--card-border);
       background: var(--card-bg);
       color: var(--text-primary);
@@ -363,8 +363,8 @@
       gap: 4px;
     }
     .hour-time {
-      font-size: 16px;
-      font-weight: 500;
+      font-size: 20px;
+      font-weight: 600;
       color: var(--text-secondary);
       font-variant-numeric: tabular-nums;
       line-height: 1.1;
@@ -772,7 +772,7 @@
     .device-btn {
       height: 100%;
       min-height: 36px;
-      border-radius: var(--radius-btn);
+      border-radius: 999px;
       border: 1px solid transparent;
       background: var(--btn-gray);
       color: var(--text-primary);
@@ -812,7 +812,7 @@
       height: 100%;
       min-height: 36px;
       min-width: 0;
-      border-radius: 11px;
+      border-radius: 999px;
       border: 1px solid transparent;
       background: var(--btn-gray);
       color: var(--text-primary);
@@ -1000,7 +1000,7 @@
               </div>
               <div class="utility-btns">
                 <button id="open-settings-btn" class="icon-btn" title="GAS設定" aria-label="GAS設定">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="3"/>
                     <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
                   </svg>
@@ -1671,7 +1671,7 @@
         : 'OFF';
 
       document.querySelectorAll('.mode-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.mode === state.acMode);
+        btn.classList.toggle('active', state.acOn && btn.dataset.mode === state.acMode);
       });
       document.getElementById('hub-temp-val').textContent = `${state.roomTemp}°C`;
       document.getElementById('hub-humidity-val').textContent = `${state.roomHumidity}%`;
