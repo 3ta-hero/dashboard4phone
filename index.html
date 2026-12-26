@@ -901,6 +901,17 @@
 
     /* Compact smartphone landscape (16:9 / 19.5:9 phones, incl. browser bar open) */
 
+    /* Pure darkening brightness overlay (stays under settings modal & toast) */
+    .dim-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 30;
+      transition: opacity 0.6s ease;
+    }
+
     /* Toast & Modal */
     .toast {
       position: fixed;
@@ -1088,7 +1099,9 @@
     </main>
   </div>
 
-  <!-- Settings Modal for GAS URL -->
+  <div id="dim-overlay" class="dim-overlay" aria-hidden="true"></div>
+
+  <!-- Settings Modal for GAS URL & Brightness Filter -->
   <div id="settings-modal" class="modal-backdrop">
     <div class="modal-card">
       <div class="card-header" style="margin-bottom:6px;">
@@ -1098,6 +1111,19 @@
         既存の Code.gs デプロイURLを設定すると、SwitchBot・Spotify・Google Calendar と自動連携します。
       </p>
       <input id="gas-url-input" class="modal-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+      <div style="margin:4px 0 14px;padding-top:10px;border-top:1px solid var(--divider);">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+          <span style="font-size:13px;font-weight:600;color:var(--text-secondary);">暗さフィルター</span>
+          <span id="dim-slider-label" style="font-size:12px;color:var(--text-muted);font-variant-numeric:tabular-nums;">自動</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <input id="dim-slider" type="range" min="0" max="80" step="2" value="0" style="flex:1;accent-color:var(--text-primary);cursor:pointer;" />
+          <button id="dim-auto-btn" class="small-pill-btn" type="button">自動</button>
+        </div>
+        <p style="font-size:11px;color:var(--text-muted);margin-top:5px;line-height:1.35;">
+          自動時は 19:00〜05:59 にナイトモード＆弱め減光、SwitchBot照度1以下でさらに減光します。
+        </p>
+      </div>
       <div style="display:flex;gap:10px;justify-content:flex-end;">
         <button id="close-settings-btn" class="small-pill-btn">閉じる</button>
         <button id="save-settings-btn" class="small-pill-btn" style="background:var(--btn-gray-active);">保存</button>
@@ -1154,6 +1180,7 @@
     }
 
     // --- 1. Clock ---
+    let lastCheckedMinute = null;
     function updateClock() {
       const now = new Date();
       const hh = String(now.getHours()).padStart(2, '0');
@@ -1165,6 +1192,10 @@
         day: 'numeric',
         year: 'numeric'
       });
+      if (lastCheckedMinute !== mm) {
+        lastCheckedMinute = mm;
+        if (typeof applyNightAndDim === 'function') applyNightAndDim();
+      }
     }
     updateClock();
     setInterval(updateClock, 1000);
@@ -1466,11 +1497,80 @@
     }
     renderMusic();
 
-    // --- 5. Theme (with Manual Override) ---
+    // --- 5. Night Mode (Time + Hub Light Level) & Pure Darkening Filter ---
+    const DIM_STORAGE_KEY = 'smart_phone_dim_override';
+    const dimOverlay = document.getElementById('dim-overlay');
+    const dimSlider = document.getElementById('dim-slider');
+    const dimSliderLabel = document.getElementById('dim-slider-label');
+    const dimAutoBtn = document.getElementById('dim-auto-btn');
+
+    let manualDimPercent = null;
+    try {
+      const savedDim = localStorage.getItem(DIM_STORAGE_KEY);
+      if (savedDim !== null && savedDim !== '' && !isNaN(Number(savedDim))) {
+        manualDimPercent = Math.max(0, Math.min(80, Number(savedDim)));
+      }
+    } catch (e) {}
+
     function setDarkMode(enable) {
       state.darkMode = enable;
       document.body.classList.toggle('dark', enable);
     }
+
+    function isNightHours(date = new Date()) {
+      const h = date.getHours();
+      return h >= 19 || h < 6;
+    }
+
+    function getAutoDimPercent(isNight, isDarkRoom) {
+      if (isDarkRoom) return 58;
+      if (isNight) return 22;
+      return 0;
+    }
+
+    function updateDimUI(effectivePct) {
+      if (dimSlider) dimSlider.value = String(effectivePct);
+      if (dimSliderLabel) {
+        dimSliderLabel.textContent = manualDimPercent === null
+          ? `自動 (${effectivePct}%)`
+          : `手動 (${effectivePct}%)`;
+      }
+    }
+
+    function applyNightAndDim() {
+      const isNight = isNightHours();
+      const isDarkRoom = isLiveMode() && state.lightLevel <= 1;
+      setDarkMode(isNight || isDarkRoom);
+
+      const effectivePct = manualDimPercent !== null
+        ? manualDimPercent
+        : getAutoDimPercent(isNight, isDarkRoom);
+      if (dimOverlay) {
+        dimOverlay.style.opacity = String((effectivePct / 100).toFixed(2));
+      }
+      updateDimUI(effectivePct);
+    }
+
+    if (dimSlider) {
+      dimSlider.addEventListener('input', () => {
+        manualDimPercent = Number(dimSlider.value);
+        try {
+          localStorage.setItem(DIM_STORAGE_KEY, String(manualDimPercent));
+        } catch (e) {}
+        applyNightAndDim();
+      });
+    }
+    if (dimAutoBtn) {
+      dimAutoBtn.addEventListener('click', () => {
+        manualDimPercent = null;
+        try {
+          localStorage.removeItem(DIM_STORAGE_KEY);
+        } catch (e) {}
+        applyNightAndDim();
+        showToast('暗さフィルターを自動に戻しました');
+      });
+    }
+    applyNightAndDim();
 
 
 
@@ -1693,7 +1793,7 @@
         }
         if (sb.lightLevel !== null && sb.lightLevel !== undefined && !isNaN(Number(sb.lightLevel))) {
           state.lightLevel = Number(sb.lightLevel);
-          setDarkMode(state.lightLevel <= 1);
+          applyNightAndDim();
         }
         renderRemote();
       }
