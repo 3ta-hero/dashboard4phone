@@ -18,7 +18,7 @@
       --text-secondary: #536073;
       --text-muted: #7b8799;
       --card-bg: rgba(255, 255, 255, 0.22);
-      --card-border: rgba(255, 255, 255, 0.40);
+      --card-border: rgba(255, 255, 255, 0.42);
       --card-shadow: 0 8px 24px rgba(20, 30, 50, 0.07);
       --btn-gray: rgba(140, 152, 170, 0.18);
       --btn-gray-hover: rgba(140, 152, 170, 0.28);
@@ -40,7 +40,7 @@
       --text-secondary: #a8b3c5;
       --text-muted: #768399;
       --card-bg: rgba(26, 33, 48, 0.24);
-      --card-border: rgba(255, 255, 255, 0.10);
+      --card-border: rgba(255, 255, 255, 0.14);
       --card-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
       --btn-gray: rgba(255, 255, 255, 0.11);
       --btn-gray-hover: rgba(255, 255, 255, 0.18);
@@ -345,8 +345,8 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       transition: transform 0.12s ease, background 0.2s ease;
     }
     .icon-btn:active {
@@ -427,8 +427,8 @@
       border: 1px solid var(--card-border);
       border-radius: var(--radius-card);
       box-shadow: var(--card-shadow);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       padding: 12px 15px;
       min-width: 0;
       min-height: 0;
@@ -561,8 +561,8 @@
       border: 1px solid var(--card-border);
       border-radius: 22px 14px 14px 22px;
       box-shadow: var(--card-shadow);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       overflow: hidden;
       z-index: 12;
       transition: width 0.34s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.25s ease, box-shadow 0.25s ease;
@@ -570,11 +570,15 @@
     .top-music-drawer.expanded {
       width: min(630px, 100%);
       border-radius: 18px;
-      background: rgba(255, 255, 255, 0.62);
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       box-shadow: 0 18px 42px rgba(15, 23, 42, 0.22);
     }
     body.dark .top-music-drawer.expanded {
-      background: rgba(26, 33, 48, 0.66);
+      background: rgba(26, 33, 48, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       box-shadow: 0 18px 42px rgba(0, 0, 0, 0.48);
     }
 
@@ -719,7 +723,7 @@
 
     .hub-strip {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: center;
       gap: 22px;
       padding: 2px 2px 4px;
@@ -730,7 +734,7 @@
 
     .hub-metric {
       display: inline-flex;
-      align-items: baseline;
+      align-items: center;
       gap: 7px;
     }
 
@@ -1114,9 +1118,9 @@
               <button class="mode-btn active" data-mode="Heating">HEAT</button>
               <button class="mode-btn" data-mode="Dry">DRY</button>
               <div class="ac-temp-pill">
-                <button id="ac-temp-up" class="temp-step-btn" aria-label="温度を上げる">+</button>
+                <button id="ac-temp-up" class="temp-step-btn" aria-label="温度を上げる"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg></button>
                 <span id="ac-temp-val" class="temp-readout">23°C</span>
-                <button id="ac-temp-down" class="temp-step-btn" aria-label="温度を下げる">−</button>
+                <button id="ac-temp-down" class="temp-step-btn" aria-label="温度を下げる"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
               </div>
               <button id="ac-off-btn" class="device-btn ac-off-btn">OFF</button>
             </div>
@@ -1290,7 +1294,7 @@
     async function loadWeather() {
       const nowHour = new Date().getHours();
       const fallbackHourly = Array.from({ length: 6 }, (_, i) => {
-        const h = (nowHour + i * 2) % 24;
+        const h = (nowHour + i * 4) % 24;
         return {
           label: i === 0 ? 'NOW' : `${String(h).padStart(2, '0')}:00`,
           hour: h,
@@ -1312,7 +1316,7 @@
 
         const hourlyList = [];
         for (let i = 0; i < 6; i++) {
-          const idx = startIdx + i * 3;
+          const idx = startIdx + i * 4;
           if (idx >= data.hourly.time.length) break;
           const info = mapWmoCode(data.hourly.weather_code[idx]);
           hourlyList.push({
@@ -1385,11 +1389,11 @@
     fitPhoneFrame();
     resizeCanvas();
 
-    for (let i = 0; i < 42; i++) {
+    for (let i = 0; i < 56; i++) {
       stars.push({
         x: Math.random() * canvas.width,
-        y: Math.random() * (canvas.height * 0.72),
-        r: 0.8 + Math.random() * 1.4,
+        y: Math.random() * (canvas.height * 0.92),
+        r: 0.9 + Math.random() * 1.5,
         phase: Math.random() * Math.PI * 2,
         speed: 0.015 + Math.random() * 0.025
       });
@@ -1408,7 +1412,7 @@
       if (state.darkMode && state.weatherType === 'clear') {
         stars.forEach(st => {
           st.phase += st.speed;
-          const alpha = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(st.phase));
+          const alpha = 0.32 + 0.65 * (0.5 + 0.5 * Math.sin(st.phase));
           ctx.fillStyle = `rgba(220, 235, 255, ${alpha.toFixed(2)})`;
           ctx.beginPath();
           ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
