@@ -17,8 +17,8 @@
       --text-primary: #141821;
       --text-secondary: #536073;
       --text-muted: #7b8799;
-      --card-bg: rgba(255, 255, 255, 0.72);
-      --card-border: rgba(255, 255, 255, 0.85);
+      --card-bg: rgba(255, 255, 255, 0.22);
+      --card-border: rgba(255, 255, 255, 0.40);
       --card-shadow: 0 8px 24px rgba(20, 30, 50, 0.07);
       --btn-gray: rgba(140, 152, 170, 0.18);
       --btn-gray-hover: rgba(140, 152, 170, 0.28);
@@ -39,8 +39,8 @@
       --text-primary: #f1f5f9;
       --text-secondary: #a8b3c5;
       --text-muted: #768399;
-      --card-bg: rgba(26, 33, 48, 0.76);
-      --card-border: rgba(255, 255, 255, 0.09);
+      --card-bg: rgba(26, 33, 48, 0.24);
+      --card-border: rgba(255, 255, 255, 0.10);
       --card-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
       --btn-gray: rgba(255, 255, 255, 0.11);
       --btn-gray-hover: rgba(255, 255, 255, 0.18);
@@ -297,6 +297,27 @@
       line-height: 1;
     }
 
+    .weather-hilo {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      margin-left: 4px;
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .weather-high,
+    .weather-low {
+      color: var(--text-secondary);
+    }
+    .hilo-label {
+      color: var(--text-secondary);
+      margin-right: 3px;
+    }
+
     .weather-loc {
       font-size: 20px;
       font-weight: 600;
@@ -309,7 +330,7 @@
     .utility-btns {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 10px;
       margin-left: 4px;
     }
 
@@ -549,9 +570,11 @@
     .top-music-drawer.expanded {
       width: min(630px, 100%);
       border-radius: 18px;
+      background: rgba(255, 255, 255, 0.62);
       box-shadow: 0 18px 42px rgba(15, 23, 42, 0.22);
     }
     body.dark .top-music-drawer.expanded {
+      background: rgba(26, 33, 48, 0.66);
       box-shadow: 0 18px 42px rgba(0, 0, 0, 0.48);
     }
 
@@ -996,9 +1019,13 @@
               <div class="weather-now-cluster">
                 <div id="weather-current-icon"></div>
                 <span id="weather-temp-now" class="weather-temp-now">10°C</span>
-                <span class="weather-loc">Machida</span>
+                <div class="weather-hilo">
+                  <span id="weather-temp-high" class="weather-high"><span class="hilo-label">H</span>12°</span>
+                  <span id="weather-temp-low" class="weather-low"><span class="hilo-label">L</span>4°</span>
+                </div>
               </div>
               <div class="utility-btns">
+                <span class="weather-loc">Machida</span>
                 <button id="open-settings-btn" class="icon-btn" title="GAS設定" aria-label="GAS設定">
                   <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="3"/>
@@ -1080,7 +1107,7 @@
           <div class="remote-section ac-section">
             <div class="section-row-head">
               <span class="section-label">Air Conditioner</span>
-              <span id="ac-status-text" class="section-status">Heating</span>
+              <span id="ac-status-text" class="section-status">HEAT</span>
             </div>
             <div class="ac-layout">
               <button class="mode-btn" data-mode="Cooling">COOL</button>
@@ -1235,11 +1262,15 @@
       document.body.classList.add(`weather-${type}`);
     }
 
-    function renderWeather(currentTemp, currentType, hourlyList) {
+    function renderWeather(currentTemp, currentType, hourlyList, highTemp, lowTemp) {
       applyWeatherClass(currentType);
       const curIsNight = isNightHour(new Date().getHours());
       document.getElementById('weather-current-icon').innerHTML = getWeatherIconSVG(currentType, 44, curIsNight);
       document.getElementById('weather-temp-now').textContent = `${Math.round(currentTemp)}°C`;
+      const highEl = document.getElementById('weather-temp-high');
+      const lowEl = document.getElementById('weather-temp-low');
+      if (highEl && typeof highTemp === 'number') highEl.innerHTML = `<span class="hilo-label">H</span>${Math.round(highTemp)}°`;
+      if (lowEl && typeof lowTemp === 'number') lowEl.innerHTML = `<span class="hilo-label">L</span>${Math.round(lowTemp)}°`;
 
       const container = document.getElementById('weather-hourly');
       container.innerHTML = hourlyList.map((item, idx) => {
@@ -1258,7 +1289,7 @@
 
     async function loadWeather() {
       const nowHour = new Date().getHours();
-      const fallbackHourly = Array.from({ length: 5 }, (_, i) => {
+      const fallbackHourly = Array.from({ length: 6 }, (_, i) => {
         const h = (nowHour + i * 2) % 24;
         return {
           label: i === 0 ? 'NOW' : `${String(h).padStart(2, '0')}:00`,
@@ -1267,10 +1298,10 @@
           type: i >= 3 ? 'cloudy' : 'clear'
         };
       });
-      renderWeather(10, 'clear', fallbackHourly);
+      renderWeather(10, 'clear', fallbackHourly, 12, 4);
 
       try {
-        const url = 'https://api.open-meteo.com/v1/forecast?latitude=35.5467&longitude=139.4467&current=temperature_2m,weather_code&hourly=temperature_2m,weather_code&timezone=Asia%2FTokyo&forecast_days=2';
+        const url = 'https://api.open-meteo.com/v1/forecast?latitude=35.5467&longitude=139.4467&current=temperature_2m,weather_code&hourly=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FTokyo&forecast_days=2';
         const res = await fetch(url);
         if (!res.ok) return;
         const data = await res.json();
@@ -1280,7 +1311,7 @@
         if (startIdx < 0) startIdx = 0;
 
         const hourlyList = [];
-        for (let i = 0; i < 5; i++) {
+        for (let i = 0; i < 6; i++) {
           const idx = startIdx + i * 3;
           if (idx >= data.hourly.time.length) break;
           const info = mapWmoCode(data.hourly.weather_code[idx]);
@@ -1291,7 +1322,9 @@
             type: info.type
           });
         }
-        renderWeather(data.current.temperature_2m, curInfo.type, hourlyList);
+        const todayHigh = data.daily && Array.isArray(data.daily.temperature_2m_max) ? data.daily.temperature_2m_max[0] : undefined;
+        const todayLow = data.daily && Array.isArray(data.daily.temperature_2m_min) ? data.daily.temperature_2m_min[0] : undefined;
+        renderWeather(data.current.temperature_2m, curInfo.type, hourlyList, todayHigh, todayLow);
       } catch (e) {}
     }
     loadWeather();
@@ -1666,8 +1699,9 @@
 
       document.getElementById('ac-off-btn').classList.toggle('active', !state.acOn);
       document.getElementById('ac-temp-val').textContent = `${state.acTemp}°C`;
+      const AC_MODE_LABEL = { Cooling: 'COOL', Heating: 'HEAT', Dry: 'DRY' };
       document.getElementById('ac-status-text').textContent = state.acOn
-        ? state.acMode
+        ? (AC_MODE_LABEL[state.acMode] || state.acMode)
         : 'OFF';
 
       document.querySelectorAll('.mode-btn').forEach(btn => {
