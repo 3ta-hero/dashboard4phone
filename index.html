@@ -100,6 +100,8 @@
       background: linear-gradient(175deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
       transition: background 0.5s ease, color 0.35s ease;
       overflow: hidden;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
     }
 
     /* Frame wrapper: square corners, full viewport on phone, clean 16:9 landscape on wide desktop */
@@ -128,12 +130,17 @@
       background: linear-gradient(175deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
     }
 
+    @media (orientation: landscape) {
+      .phone-frame {
+        width: 960px;
+        height: 540px;
+        flex-shrink: 0;
+        transform-origin: center center;
+      }
+    }
+
     @media (min-width: 1024px) and (min-height: 600px) {
       .phone-frame {
-        width: min(960px, calc(100vw - 32px), calc((100dvh - 32px) * 16 / 9));
-        aspect-ratio: 16 / 9;
-        height: auto;
-        max-height: calc(100dvh - 32px);
         border: 1px solid var(--card-border);
         box-shadow: 0 24px 60px rgba(15, 23, 42, 0.16);
       }
@@ -219,8 +226,8 @@
       justify-content: space-between;
       gap: 16px;
       flex-shrink: 0;
-      min-height: 108px;
-      padding: 8px 4px 10px;
+      min-height: 128px;
+      padding: 10px 4px 12px;
     }
 
     .clock-group {
@@ -232,7 +239,7 @@
     }
 
     .clock-time {
-      font-size: clamp(54px, 7.6vw, 76px);
+      font-size: 88px;
       font-weight: 600;
       line-height: 0.95;
       letter-spacing: -0.03em;
@@ -240,8 +247,8 @@
     }
 
     .clock-date {
-      margin-top: 4px;
-      font-size: 13px;
+      margin-top: 6px;
+      font-size: 15px;
       font-weight: 500;
       color: var(--text-secondary);
       white-space: nowrap;
@@ -254,7 +261,7 @@
       flex-direction: column;
       align-items: flex-end;
       justify-content: center;
-      gap: 10px;
+      gap: 12px;
     }
 
     .weather-summary-row {
@@ -273,7 +280,7 @@
     }
 
     .weather-temp-now {
-      font-size: clamp(24px, 3.2vw, 34px);
+      font-size: 38px;
       font-weight: 600;
       letter-spacing: -0.02em;
       font-variant-numeric: tabular-nums;
@@ -281,7 +288,7 @@
     }
 
     .weather-loc {
-      font-size: 13px;
+      font-size: 15px;
       font-weight: 600;
       letter-spacing: 0.04em;
       text-transform: uppercase;
@@ -346,7 +353,7 @@
       gap: 4px;
     }
     .hour-time {
-      font-size: 10px;
+      font-size: 12px;
       font-weight: 500;
       color: var(--text-secondary);
       font-variant-numeric: tabular-nums;
@@ -357,7 +364,7 @@
       font-weight: 600;
     }
     .hour-temp {
-      font-size: 13px;
+      font-size: 15px;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
       line-height: 1.1;
@@ -633,7 +640,7 @@
     }
 
     .hub-metric-val {
-      font-size: clamp(24px, 3.2vw, 34px);
+      font-size: 38px;
       font-weight: 600;
       letter-spacing: -0.02em;
       font-variant-numeric: tabular-nums;
@@ -811,165 +818,6 @@
     }
 
     /* Compact smartphone landscape (16:9 / 19.5:9 phones, incl. browser bar open) */
-    @media (max-height: 460px) and (orientation: landscape) {
-      .phone-frame {
-        padding: 6px 10px;
-        gap: 6px;
-      }
-      .top-bar {
-        gap: 10px;
-        min-height: 76px;
-        padding: 2px 2px 4px;
-      }
-      .clock-time {
-        font-size: clamp(50px, 9.2vw, 68px);
-      }
-      .clock-date {
-        margin-top: 2px;
-        font-size: 13px;
-      }
-      .header-weather {
-        gap: 5px;
-      }
-      .weather-summary-row {
-        gap: 8px;
-      }
-      .weather-temp-now {
-        font-size: clamp(26px, 3.8vw, 34px);
-      }
-      .weather-loc {
-        font-size: 13px;
-      }
-      .icon-btn {
-        width: 30px;
-        height: 30px;
-        border-radius: 8px;
-      }
-      .weather-hourly {
-        gap: 12px;
-      }
-      .hour-temp {
-        font-size: 13px;
-      }
-      .hour-time {
-        font-size: 11px;
-      }
-      .main-grid {
-        gap: 8px;
-      }
-      .left-col {
-        gap: 8px;
-      }
-      .card {
-        padding: 8px 11px;
-        border-radius: 14px;
-      }
-      .card-header {
-        margin-bottom: 4px;
-      }
-      .card-title {
-        font-size: 12px;
-      }
-      .small-pill-btn {
-        padding: 2px 8px;
-        font-size: 11px;
-      }
-      .calendar-list {
-        gap: 5px;
-      }
-      .event-row {
-        padding: 5px 8px;
-        gap: 8px;
-      }
-      .event-time {
-        font-size: 13px;
-        min-width: 44px;
-      }
-      .event-title {
-        font-size: 14px;
-      }
-      .event-sub {
-        font-size: 11px;
-      }
-      .music-card {
-        padding: 7px 11px;
-      }
-      .album-art {
-        width: 46px;
-        height: 46px;
-        border-radius: 10px;
-      }
-      .music-body {
-        gap: 10px;
-      }
-      .music-right {
-        gap: 4px;
-      }
-      .music-track {
-        font-size: 15px;
-      }
-      .music-artist {
-        font-size: 12px;
-        margin-top: 1px;
-      }
-      .ctrl-btn {
-        height: 28px;
-        border-radius: 8px;
-      }
-      .remote-card {
-        gap: 4px;
-        justify-content: space-between;
-      }
-      .hub-strip {
-        padding: 0 2px 2px;
-        gap: 18px;
-      }
-      .hub-metric-label {
-        font-size: 12px;
-      }
-      .hub-metric-val {
-        font-size: clamp(26px, 3.8vw, 34px);
-      }
-      .remote-section {
-        gap: 3px;
-      }
-      .remote-section.ac-section {
-        padding-top: 4px;
-      }
-      .section-label, .section-status {
-        font-size: 12px;
-      }
-      :root {
-        --remote-btn-h: 38px;
-      }
-      .device-btn {
-        height: 100%;
-        min-height: 30px;
-        font-size: 15px;
-        border-radius: 9px;
-      }
-      .ac-layout {
-        gap: 5px;
-      }
-      .mode-btn {
-        font-size: 14px;
-        min-height: 30px;
-        border-radius: 9px;
-      }
-      .ac-temp-pill {
-        width: 100%;
-        height: 100%;
-        padding: 3px;
-      }
-      .temp-step-btn {
-        width: 40px;
-        height: 26px;
-        font-size: 21px;
-      }
-      .temp-readout {
-        font-size: 17px;
-      }
-    }
 
     /* Toast & Modal */
     .toast {
@@ -1270,14 +1118,14 @@
 
     function renderWeather(currentTemp, currentType, hourlyList) {
       applyWeatherClass(currentType);
-      document.getElementById('weather-current-icon').innerHTML = getWeatherIconSVG(currentType, 30);
+      document.getElementById('weather-current-icon').innerHTML = getWeatherIconSVG(currentType, 38);
       document.getElementById('weather-temp-now').textContent = `${Math.round(currentTemp)}°C`;
 
       const container = document.getElementById('weather-hourly');
       container.innerHTML = hourlyList.map((item, idx) => `
         <div class="hour-item ${idx === 0 ? 'now' : ''}">
           <div class="hour-top">
-            ${getWeatherIconSVG(item.type, 16)}
+            ${getWeatherIconSVG(item.type, 20)}
             <span class="hour-temp">${Math.round(item.temp)}°</span>
           </div>
           <span class="hour-time">${item.label}</span>
@@ -1330,14 +1178,31 @@
     let particles = [];
     let stars = [];
 
+    function fitPhoneFrame() {
+      if (!phoneFrame) return;
+      const isLandscape = window.innerWidth >= window.innerHeight;
+      if (!isLandscape) {
+        phoneFrame.style.transform = '';
+        return;
+      }
+      const isWideDesktop = window.innerWidth >= 1024 && window.innerHeight >= 600;
+      const pad = isWideDesktop ? 32 : 0;
+      const scaleX = (window.innerWidth - pad) / 960;
+      const scaleY = (window.innerHeight - pad) / 540;
+      const scale = isWideDesktop ? Math.min(1, scaleX, scaleY) : Math.min(scaleX, scaleY);
+      phoneFrame.style.transform = `scale(${scale})`;
+    }
+
     function resizeCanvas() {
       canvas.width = phoneFrame ? phoneFrame.clientWidth : window.innerWidth;
       canvas.height = phoneFrame ? phoneFrame.clientHeight : window.innerHeight;
     }
     window.addEventListener('resize', () => {
+      fitPhoneFrame();
       resizeCanvas();
       renderMusic();
     });
+    fitPhoneFrame();
     resizeCanvas();
 
     for (let i = 0; i < 42; i++) {
@@ -1599,7 +1464,6 @@
       });
       document.getElementById('hub-temp-val').textContent = `${state.roomTemp}°C`;
       document.getElementById('hub-humidity-val').textContent = `${state.roomHumidity}%`;
-      if (lightValEl) lightValEl.textContent = `Level ${state.lightLevel}`;
     }
     renderRemote();
 
