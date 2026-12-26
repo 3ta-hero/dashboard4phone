@@ -474,8 +474,8 @@
     .event-row {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 8px 10px;
+      gap: 12px;
+      padding: 10px 12px;
       border-radius: 12px;
       background: var(--pill-bg);
       cursor: pointer;
@@ -497,11 +497,11 @@
     }
 
     .event-time {
-      font-size: 19px;
+      font-size: 26px;
       font-weight: 600;
       color: var(--text-secondary);
       font-variant-numeric: tabular-nums;
-      min-width: 60px;
+      min-width: 78px;
     }
 
     .event-info {
@@ -510,15 +510,15 @@
     }
 
     .event-title {
-      font-size: 20px;
-      font-weight: 500;
+      font-size: 26px;
+      font-weight: 600;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .event-sub {
-      font-size: 15px;
+      font-size: 17px;
       color: var(--text-muted);
       margin-top: 1px;
       white-space: nowrap;
@@ -1281,6 +1281,7 @@
       fitPhoneFrame();
       resizeCanvas();
       renderMusic();
+    });
 
     const musicDrawer = document.getElementById('top-music-drawer');
     const musicDrawerToggle = document.getElementById('music-drawer-toggle');
@@ -1302,7 +1303,6 @@
       if (musicDrawer.classList.contains('expanded') && !musicDrawer.contains(e.target)) {
         setMusicDrawerOpen(false);
       }
-    });
     });
     fitPhoneFrame();
     resizeCanvas();
