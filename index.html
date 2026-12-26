@@ -1822,23 +1822,6 @@
       const data = await callGasGet(params);
       if (!data || data.error) return;
 
-      if (data.weather && typeof data.weather.currentTemp === 'number') {
-        const w = data.weather;
-        const curInfo = mapWmoCode(w.currentCode);
-        const hourlyList = Array.isArray(w.hourly) ? w.hourly.slice(0, 6).map((h, i) => {
-          const parsedH = i === 0 ? new Date().getHours() : parseInt(String(h.time).slice(0, 2), 10);
-          return {
-            label: i === 0 ? 'NOW' : h.time,
-            hour: isNaN(parsedH) ? new Date().getHours() : parsedH,
-            temp: h.temp,
-            type: mapWmoCode(h.code).type
-          };
-        }) : [];
-        if (hourlyList.length >= 6) {
-          renderWeather(w.currentTemp, curInfo.type, hourlyList);
-        }
-      }
-
       if (data.hub2) {
         const sb = data.hub2;
         if (sb.temp !== null && sb.temp !== undefined && !isNaN(Number(sb.temp))) {
