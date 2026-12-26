@@ -220,7 +220,7 @@
     /* TOP BAR (Sketch: Left 19:00 clock | Right Weather + Temp + Location + Hourly strip) */
     .top-bar {
       position: relative;
-      z-index: 1;
+      z-index: 5;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -257,20 +257,30 @@
     .header-weather {
       flex: 1;
       min-width: 0;
+      height: 118px;
       display: flex;
       flex-direction: column;
       align-items: flex-end;
       justify-content: center;
-      gap: 12px;
+      padding-right: 140px;
+    }
+
+    .weather-inner {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: space-between;
+      height: 100%;
+      max-width: 100%;
+      gap: 8px;
     }
 
     .weather-summary-row {
       display: flex;
       align-items: center;
-      justify-content: flex-end;
+      justify-content: space-between;
       width: 100%;
-      gap: 12px;
-      max-width: 100%;
+      gap: 14px;
     }
 
     .weather-now-cluster {
@@ -324,14 +334,14 @@
 
     .weather-hourly {
       display: flex;
-      align-items: flex-end;
-      justify-content: flex-end;
+      align-items: flex-start;
+      justify-content: flex-start;
       width: 100%;
       gap: 16px;
       max-width: 100%;
       overflow-x: auto;
       scrollbar-width: none;
-      text-align: right;
+      text-align: left;
     }
     .weather-hourly::-webkit-scrollbar {
       display: none;
@@ -340,7 +350,7 @@
     .hour-item {
       display: inline-flex;
       flex-direction: column;
-      align-items: flex-end;
+      align-items: flex-start;
       gap: 2px;
       padding: 0;
       border: none;
@@ -516,28 +526,89 @@
       text-overflow: ellipsis;
     }
 
-    /* SPOTIFY / MUSIC Card (Left Bottom) */
-    .music-card {
-      flex-shrink: 0;
-      padding: 12px 14px;
-    }
-
-    .music-body {
+    /* Collapsible Music Drawer (Top-right jacket tab that slides out leftward) */
+    .top-music-drawer {
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 132px;
+      height: 118px;
       display: flex;
       align-items: center;
-      gap: 14px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 22px 14px 14px 22px;
+      box-shadow: var(--card-shadow);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      overflow: hidden;
+      z-index: 12;
+      transition: width 0.34s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.25s ease, box-shadow 0.25s ease;
+    }
+    .top-music-drawer.expanded {
+      width: min(590px, 100%);
+      border-radius: 18px;
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.22);
+    }
+    body.dark .top-music-drawer.expanded {
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.48);
+    }
+
+    .music-drawer-toggle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 100%;
+      padding: 0 12px 0 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .music-drawer-toggle:active .album-art {
+      transform: scale(0.95);
+    }
+    .drawer-chevron {
+      flex-shrink: 0;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      opacity: 0.78;
+    }
+    .top-music-drawer.expanded .drawer-chevron {
+      transform: rotate(180deg);
+    }
+
+    .music-drawer-content {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-right: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(12px);
+      transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .top-music-drawer.expanded .music-drawer-content {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0);
+      transition-delay: 0.08s;
     }
 
     .album-art {
-      width: 72px;
-      height: 72px;
-      border-radius: 12px;
+      width: 94px;
+      height: 94px;
+      border-radius: 14px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
       background: var(--note-icon-bg);
+      transition: transform 0.14s ease;
     }
 
     .music-meta {
@@ -705,7 +776,7 @@
       border: 1px solid transparent;
       background: var(--btn-gray);
       color: var(--text-primary);
-      font-size: 30px;
+      font-size: 26px;
       font-weight: 700;
       letter-spacing: 0.02em;
       cursor: pointer;
@@ -745,9 +816,9 @@
       border: 1px solid transparent;
       background: var(--btn-gray);
       color: var(--text-primary);
-      font-size: 24px;
-      font-weight: 600;
-      letter-spacing: 0.01em;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
       cursor: pointer;
       transition: background 0.15s ease, border-color 0.15s ease;
     }
@@ -793,7 +864,7 @@
     }
 
     .temp-readout {
-      font-size: 29px;
+      font-size: 26px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
@@ -909,22 +980,51 @@
         </div>
 
         <div class="header-weather">
-          <div class="weather-summary-row">
-            <div class="weather-now-cluster">
-              <div id="weather-current-icon"></div>
-              <span id="weather-temp-now" class="weather-temp-now">10°C</span>
-              <span class="weather-loc">Machida</span>
+          <div class="weather-inner">
+            <div class="weather-summary-row">
+              <div class="weather-now-cluster">
+                <div id="weather-current-icon"></div>
+                <span id="weather-temp-now" class="weather-temp-now">10°C</span>
+                <span class="weather-loc">Machida</span>
+              </div>
+              <div class="utility-btns">
+                <button id="open-settings-btn" class="icon-btn" title="GAS設定" aria-label="GAS設定">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                  </svg>
+                </button>
+              </div>
             </div>
-            <div class="utility-btns">
-              <button id="open-settings-btn" class="icon-btn" title="GAS設定" aria-label="GAS設定">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="12" r="3"/>
-                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-                </svg>
-              </button>
+            <div id="weather-hourly" class="weather-hourly"></div>
+          </div>
+        </div>
+
+        <!-- Collapsible Music Jacket Tab (expands leftward from right edge) -->
+        <div id="top-music-drawer" class="top-music-drawer" aria-label="音楽プレイヤー">
+          <button id="music-drawer-toggle" class="music-drawer-toggle" aria-label="音楽プレイヤーを開閉" aria-expanded="false">
+            <svg class="drawer-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            <div id="album-art" class="album-art"></div>
+          </button>
+          <div class="music-drawer-content">
+            <div class="music-meta">
+              <div class="marquee-wrap"><span id="music-artist" class="music-artist marquee-text">Spotify Idle</span></div>
+              <div class="marquee-wrap"><span id="music-track" class="music-track marquee-text">Not Playing</span></div>
+            </div>
+            <div class="music-side">
+              <div class="music-controls">
+                <button id="prev-track-btn" class="ctrl-btn" aria-label="前の曲">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+                </button>
+                <button id="play-pause-btn" class="ctrl-btn" aria-label="再生/一時停止">
+                  <span id="play-pause-icon" style="display:inline-flex;align-items:center;justify-content:center;"></span>
+                </button>
+                <button id="next-track-btn" class="ctrl-btn" aria-label="次の曲">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                </button>
+              </div>
             </div>
           </div>
-          <div id="weather-hourly" class="weather-hourly"></div>
         </div>
       </header>
 
@@ -940,37 +1040,10 @@
             <div id="calendar-list" class="calendar-list"></div>
           </article>
 
-          <!-- SPOTIFY / MUSIC -->
-          <article class="card music-card">
-            <div class="music-body">
-              <div id="album-art" class="album-art"></div>
-              <div class="music-meta">
-                <div class="marquee-wrap"><span id="music-artist" class="music-artist marquee-text">Spotify Idle</span></div>
-                <div class="marquee-wrap"><span id="music-track" class="music-track marquee-text">Not Playing</span></div>
-              </div>
-              <div class="music-side">
-                <div class="music-controls">
-                  <button id="prev-track-btn" class="ctrl-btn" aria-label="前の曲">
-                    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
-                  </button>
-                  <button id="play-pause-btn" class="ctrl-btn" aria-label="再生/一時停止">
-                    <span id="play-pause-icon" style="display:inline-flex;align-items:center;justify-content:center;"></span>
-                  </button>
-                  <button id="next-track-btn" class="ctrl-btn" aria-label="次の曲">
-                    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </article>
         </div>
 
         <!-- REMOTE (Right Column) -->
         <article class="card remote-card">
-          <div class="card-header" style="margin-bottom:2px;">
-            <span class="card-title">REMOTE</span>
-          </div>
-
           <div class="hub-strip">
             <div class="hub-metric">
               <span class="hub-metric-label">Temp</span>
@@ -1208,6 +1281,28 @@
       fitPhoneFrame();
       resizeCanvas();
       renderMusic();
+
+    const musicDrawer = document.getElementById('top-music-drawer');
+    const musicDrawerToggle = document.getElementById('music-drawer-toggle');
+    function setMusicDrawerOpen(open) {
+      musicDrawer.classList.toggle('expanded', open);
+      musicDrawerToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        setTimeout(() => {
+          applyMarquee(document.getElementById('music-track'));
+          applyMarquee(document.getElementById('music-artist'));
+        }, 280);
+      }
+    }
+    musicDrawerToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setMusicDrawerOpen(!musicDrawer.classList.contains('expanded'));
+    });
+    document.addEventListener('click', (e) => {
+      if (musicDrawer.classList.contains('expanded') && !musicDrawer.contains(e.target)) {
+        setMusicDrawerOpen(false);
+      }
+    });
     });
     fitPhoneFrame();
     resizeCanvas();
@@ -1340,7 +1435,7 @@
 
       if (state.musicIdle) {
         art.style.background = 'var(--note-icon-bg)';
-        art.innerHTML = `<svg width="28" height="28" viewBox="0 0 24 24" fill="var(--note-icon-fill)"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>`;
+        art.innerHTML = `<svg width="38" height="38" viewBox="0 0 24 24" fill="var(--note-icon-fill)"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>`;
         trackEl.textContent = 'Not Playing';
         artistEl.textContent = 'Spotify Idle';
       } else if (state.liveTrack) {
@@ -1349,13 +1444,13 @@
           art.innerHTML = `<img src="${state.liveTrack.albumArt}" alt="Album Art" style="width:100%;height:100%;object-fit:cover;" />`;
         } else {
           art.style.background = 'linear-gradient(135deg, #4f7cac, #222a3a)';
-          art.innerHTML = `<svg width="26" height="26" viewBox="0 0 24 24" fill="#ffffff" opacity="0.9"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>`;
+          art.innerHTML = `<svg width="34" height="34" viewBox="0 0 24 24" fill="#ffffff" opacity="0.9"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>`;
         }
         trackEl.textContent = state.liveTrack.title || 'Unknown Track';
         artistEl.textContent = state.liveTrack.artist || '';
       } else {
         art.style.background = 'var(--note-icon-bg)';
-        art.innerHTML = `<svg width="28" height="28" viewBox="0 0 24 24" fill="var(--note-icon-fill)"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>`;
+        art.innerHTML = `<svg width="38" height="38" viewBox="0 0 24 24" fill="var(--note-icon-fill)"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>`;
         trackEl.textContent = 'Not Playing';
         artistEl.textContent = 'Spotify Idle';
       }
