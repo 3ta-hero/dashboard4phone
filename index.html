@@ -547,7 +547,7 @@
       transition: width 0.34s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.25s ease, box-shadow 0.25s ease;
     }
     .top-music-drawer.expanded {
-      width: min(590px, 100%);
+      width: min(630px, 100%);
       border-radius: 18px;
       box-shadow: 0 18px 42px rgba(15, 23, 42, 0.22);
     }
@@ -662,12 +662,12 @@
     .music-controls {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 10px;
     }
 
     .ctrl-btn {
-      width: 38px;
-      height: 38px;
+      width: 52px;
+      height: 52px;
       border-radius: 999px;
       border: none;
       background: transparent;
@@ -1025,13 +1025,13 @@
             <div class="music-side">
               <div class="music-controls">
                 <button id="prev-track-btn" class="ctrl-btn" aria-label="前の曲">
-                  <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+                  <svg width="38" height="38" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
                 </button>
                 <button id="play-pause-btn" class="ctrl-btn" aria-label="再生/一時停止">
                   <span id="play-pause-icon" style="display:inline-flex;align-items:center;justify-content:center;"></span>
                 </button>
                 <button id="next-track-btn" class="ctrl-btn" aria-label="次の曲">
-                  <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                  <svg width="38" height="38" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
                 </button>
               </div>
             </div>
@@ -1121,7 +1121,7 @@
           <button id="dim-auto-btn" class="small-pill-btn" type="button">自動</button>
         </div>
         <p style="font-size:11px;color:var(--text-muted);margin-top:5px;line-height:1.35;">
-          自動時は 19:00〜05:59 にナイトモード＆弱め減光、SwitchBot照度1以下でさらに減光します。
+          自動時は 19:00〜05:59 にナイトモード切替、SwitchBot照度1以下で減光します。
         </p>
       </div>
       <div style="display:flex;gap:10px;justify-content:flex-end;">
@@ -1181,6 +1181,7 @@
 
     // --- 1. Clock ---
     let lastCheckedMinute = null;
+    let nightDimReady = false;
     function updateClock() {
       const now = new Date();
       const hh = String(now.getHours()).padStart(2, '0');
@@ -1192,17 +1193,24 @@
         day: 'numeric',
         year: 'numeric'
       });
-      if (lastCheckedMinute !== mm) {
+      if (nightDimReady && lastCheckedMinute !== mm) {
         lastCheckedMinute = mm;
-        if (typeof applyNightAndDim === 'function') applyNightAndDim();
+        applyNightAndDim();
       }
     }
     updateClock();
     setInterval(updateClock, 1000);
 
     // --- 2. Weather & Atmospheric Canvas ---
-    function getWeatherIconSVG(type, size = 28) {
+    function isNightHour(h) {
+      return h >= 19 || h < 6;
+    }
+
+    function getWeatherIconSVG(type, size = 28, isNight = false) {
       if (type === 'clear') {
+        if (isNight) {
+          return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="rgba(220,232,255,0.28)"/></svg>`;
+        }
         return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="rgba(255,196,61,0.35)"/><line x1="12" y1="2" x2="12" y2="4.5"/><line x1="12" y1="19.5" x2="12" y2="22"/><line x1="4.22" y1="4.22" x2="6" y2="6"/><line x1="18" y1="18" x2="19.78" y2="19.78"/><line x1="2" y1="12" x2="4.5" y2="12"/><line x1="19.5" y1="12" x2="22" y2="12"/><line x1="4.22" y1="19.78" x2="6" y2="18"/><line x1="18" y1="6" x2="19.78" y2="4.22"/></svg>`;
       }
       if (type === 'rain') {
@@ -1229,19 +1237,23 @@
 
     function renderWeather(currentTemp, currentType, hourlyList) {
       applyWeatherClass(currentType);
-      document.getElementById('weather-current-icon').innerHTML = getWeatherIconSVG(currentType, 44);
+      const curIsNight = isNightHour(new Date().getHours());
+      document.getElementById('weather-current-icon').innerHTML = getWeatherIconSVG(currentType, 44, curIsNight);
       document.getElementById('weather-temp-now').textContent = `${Math.round(currentTemp)}°C`;
 
       const container = document.getElementById('weather-hourly');
-      container.innerHTML = hourlyList.map((item, idx) => `
+      container.innerHTML = hourlyList.map((item, idx) => {
+        const itemHour = typeof item.hour === 'number' ? item.hour : new Date().getHours();
+        return `
         <div class="hour-item ${idx === 0 ? 'now' : ''}">
           <div class="hour-top">
-            ${getWeatherIconSVG(item.type, 24)}
+            ${getWeatherIconSVG(item.type, 24, isNightHour(itemHour))}
             <span class="hour-temp">${Math.round(item.temp)}°</span>
           </div>
           <span class="hour-time">${item.label}</span>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     async function loadWeather() {
@@ -1250,6 +1262,7 @@
         const h = (nowHour + i * 2) % 24;
         return {
           label: i === 0 ? 'NOW' : `${String(h).padStart(2, '0')}:00`,
+          hour: h,
           temp: 10 - i * 0.5,
           type: i >= 3 ? 'cloudy' : 'clear'
         };
@@ -1273,6 +1286,7 @@
           const info = mapWmoCode(data.hourly.weather_code[idx]);
           hourlyList.push({
             label: i === 0 ? 'NOW' : data.hourly.time[idx].slice(11, 16),
+            hour: Number(data.hourly.time[idx].slice(11, 13)),
             temp: data.hourly.temperature_2m[idx],
             type: info.type
           });
@@ -1492,8 +1506,8 @@
       });
 
       playIconEl.innerHTML = state.musicPlaying && !state.musicIdle
-        ? `<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>`
-        : `<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>`;
+        ? `<svg width="38" height="38" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>`
+        : `<svg width="38" height="38" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>`;
     }
     renderMusic();
 
@@ -1524,7 +1538,6 @@
 
     function getAutoDimPercent(isNight, isDarkRoom) {
       if (isDarkRoom) return 58;
-      if (isNight) return 22;
       return 0;
     }
 
@@ -1570,6 +1583,7 @@
         showToast('暗さフィルターを自動に戻しました');
       });
     }
+    nightDimReady = true;
     applyNightAndDim();
 
 
