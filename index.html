@@ -358,7 +358,7 @@
       align-items: flex-start;
       justify-content: flex-start;
       width: 100%;
-      gap: 16px;
+      gap: 12px;
       max-width: 100%;
       overflow-x: auto;
       scrollbar-width: none;
@@ -1293,7 +1293,7 @@
 
     async function loadWeather() {
       const nowHour = new Date().getHours();
-      const fallbackHourly = Array.from({ length: 6 }, (_, i) => {
+      const fallbackHourly = Array.from({ length: 7 }, (_, i) => {
         const h = (nowHour + i * 4) % 24;
         return {
           label: i === 0 ? 'NOW' : `${String(h).padStart(2, '0')}:00`,
@@ -1315,7 +1315,7 @@
         if (startIdx < 0) startIdx = 0;
 
         const hourlyList = [];
-        for (let i = 0; i < 6; i++) {
+        for (let i = 0; i < 7; i++) {
           const idx = startIdx + i * 4;
           if (idx >= data.hourly.time.length) break;
           const info = mapWmoCode(data.hourly.weather_code[idx]);
