@@ -1152,7 +1152,7 @@
           <button id="dim-auto-btn" class="small-pill-btn" type="button">自動</button>
         </div>
         <p style="font-size:11px;color:var(--text-muted);margin-top:5px;line-height:1.35;">
-          自動時は 19:00〜05:59 にナイトモード切替、SwitchBot照度1以下で減光します。
+          自動時は 19:00〜05:59 にナイトモード切替、SwitchBot照度1以下で時間帯を問わず減光します。
         </p>
       </div>
       <div style="display:flex;gap:10px;justify-content:flex-end;">
@@ -1588,9 +1588,10 @@
     }
 
     function applyNightAndDim() {
+      const prevDark = state.darkMode;
       const isNight = isNightHours();
       const isDarkRoom = isLiveMode() && state.lightLevel <= 1;
-      setDarkMode(isNight || isDarkRoom);
+      setDarkMode(isNight);
 
       const effectivePct = manualDimPercent !== null
         ? manualDimPercent
@@ -1599,6 +1600,10 @@
         dimOverlay.style.opacity = String((effectivePct / 100).toFixed(2));
       }
       updateDimUI(effectivePct);
+
+      if (prevDark !== isNight && typeof loadWeather === 'function') {
+        loadWeather();
+      }
     }
 
     if (dimSlider) {
